@@ -1,9 +1,31 @@
+November
+  * New Features
+    * Ship landing improvements: ship shadow and terrain angle (#6372)
+    * Flatten terrain under surface starports (#6428)
+    * Thruster exhaust optmizations (#6432)
+
+  * Fixes
+    * Small text related fixes (#6466)
+    * Fix for military equipment display error (#6435)
+    * Fix adding 0 units in commodity market (#6472)
+    * Fix lower case cargo as target (#6468)
+
+  * Internal
+    * Pioneer running on Raspberry Pi 4 & 5 (#5700)
+    * Use the std::chrono profiler timer on LoongArch (#6462)
+    * Fix building on big-endian hosts (#6465)
+    * Initialize the Lua console when the app starts (#6406)
+
 October
+  * New Features
+    * Added two S1 cabins to Coronatrix - Update Ship JSON Files (#6461)
+
   * Fixes
     * Clear sensor contacts before hyperspace to avoid HUD trail crash (#6446)
     * Fix flickering illumination: Switch from float to double for eclipse occlusion calcs (#6438)
     * Fix flickering numbers by limiting TWR mass display to 2 DP (#6440)
     * Fix error message in the model viewer / Correct EndMenu to EndPopup (#6457)
+    * Fixed wrong language translation levels shown in Transifex (#6402)
 
   * Internal
     * Move getNumberOfFlavours() to MissionUtils (#6448)
