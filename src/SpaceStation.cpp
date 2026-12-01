@@ -934,7 +934,7 @@ double SpaceStation::GetUndockAnimStageDuration(int bay, DockStage stage) const
 	vector3f p1 = vector3f(dt.fromPos);
 	vector3f p2 = m_type->GetStageTransform(bay, stage).GetTranslate();
 	float stageLength = (p2 - p1).Length();
-	float averageVelocity = 10; // m/s
+	float averageVelocity = stage == m_type->LastUndockStage() ? 25 : 10; // m/s
 	return stageLength / averageVelocity;
 }
 
