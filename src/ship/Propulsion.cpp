@@ -378,12 +378,18 @@ bool Propulsion::AIChangeVelBy(const vector3d &diffvel, const vector3d &powerLim
 vector3d Propulsion::AIChangeVelDir(const vector3d &reqdiffvel)
 {
 	// get max thrust in desired direction after external force compensation
-	vector3d maxthrust = GetThrust(reqdiffvel);
-	maxthrust += m_dBody->GetExternalForce() * m_dBody->GetOrient();
-	vector3d maxFA = maxthrust * (Pi::game->GetTimeStep() / m_dBody->GetMass());
-	maxFA.x = fabs(maxFA.x);
-	maxFA.y = fabs(maxFA.y);
-	maxFA.z = fabs(maxFA.z);
+	const double dtMass = Pi::game->GetTimeStep() / m_dBody->GetMass();
+	const vector3d thrustMag = GetThrust(reqdiffvel);
+	const vector3d extForceObj = m_dBody->GetExternalForce() * m_dBody->GetOrient();
+
+	vector3d maxFA(0.0);
+	for (int axis = 0; axis < 3; axis++) {
+		const double thrustForce = (reqdiffvel[axis] < 0.0) ? -thrustMag[axis] : thrustMag[axis];
+		// Zero req on an axis means no thruster budget on that axis
+		if (is_zero_exact(reqdiffvel[axis]))
+			continue;
+		maxFA[axis] = fabs((thrustForce + extForceObj[axis]) * dtMass);
+	}
 
 	// crunch diffvel by relative thruster power to get acceleration in right direction
 	vector3d diffvel = reqdiffvel;
