@@ -205,12 +205,30 @@ void SpaceStationType::OnSetupComplete()
 
 			m_bayPaths[bay].m_docking[DockStage::DOCKED] = locTransform;
 
-			// create the leaving locators
+			// Leaving: rise onto the corridor axis (pad facing), then fly along
+			// the exit tag's forward axis, extended by 500m for a safety margin
+			matrix4x4f midOrient = locTransform;
+			midOrient.SetTranslate(intersectionPos);
 
-			// above the pad
-			m_bayPaths[bay].m_docking[DockStage::UNDOCK_ANIMATION_1] = locTransform;
-			m_bayPaths[bay].m_docking[DockStage::UNDOCK_ANIMATION_1].SetTranslate(intersectionPos);
-			lastUndockStage = DockStage::UNDOCK_ANIMATION_1;
+			matrix4x4f endOrient = midOrient;
+			for (SceneGraph::Tag *exitTag : exit_mts) {
+				int exitport = 0;
+				PiVerify(1 == sscanf(exitTag->GetName().c_str(), "exit_port%d", &exitport));
+				if (exitport == portId) {
+					endOrient = exitTag->GetGlobalTransform();
+					endOrient.Renormalize();
+					// Ship forward is -Back; push that way from the exit tag.
+					const vector3f leaveDir = -endOrient.Back().Normalized();
+					endOrient.SetTranslate(endOrient.GetTranslate() + leaveDir * 500.0f);
+					break;
+				}
+			}
+
+			m_bayPaths[bay].m_docking[DockStage::UNDOCK_ANIMATION_1] = midOrient;
+			m_bayPaths[bay].m_docking[DockStage::UNDOCK_ANIMATION_2] = endOrient;
+			m_bayPaths[bay].m_leaving[DockStage::UNDOCK_ANIMATION_1] = midOrient;
+			m_bayPaths[bay].m_leaving[DockStage::UNDOCK_ANIMATION_2] = endOrient;
+			lastUndockStage = DockStage::UNDOCK_ANIMATION_2;
 		}
 	}
 
