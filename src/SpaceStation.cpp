@@ -413,7 +413,6 @@ bool SpaceStation::OnCollision(Body *b, Uint32 flags, double relVel)
 	if (!(flags & (SceneGraph::CollisionGeometry::DOCKING | SceneGraph::CollisionGeometry::ENTRANCE))) return true;
 
 	Ship *s = static_cast<Ship *>(b);
-	if(s->ManualDocking() && (flags & SceneGraph::CollisionGeometry::ENTRANCE)) return false;
 
 	bool touchOrbitalPad = (flags & SceneGraph::CollisionGeometry::DOCKING) && !IsGroundStation();
 
@@ -426,6 +425,10 @@ bool SpaceStation::OnCollision(Body *b, Uint32 flags, double relVel)
 	}
 
 	bool bayUnavailable = bay == -1 || IsPortLocked(bay) || m_shipDocking[bay].stage == DockStage::NONE;
+	// ENTRANCE meshes are docking triggers, not physical objects, so we shouldn't
+	// actually collide with them if we're not in a docking approach phase.
+	if ((flags & SceneGraph::CollisionGeometry::ENTRANCE) && (s->ManualDocking() || bayUnavailable))
+		return false;
 	if (bayUnavailable) {
 		return DoShipDamage(s, flags, relVel);
 	}
