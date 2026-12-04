@@ -13,4 +13,9 @@ Regular tasks
 - data/libs/NameGen.lua: Add new authors to name generator
 
 One-time tasks
-- add your one-time tasks here
+- data/modules/CrewContracts/CrewLife.lua:
+  + function crewAvailable(): remove the conversion of old-style to new-style crewMember
+  + function newCrew(): remove the oldformatCrew parameter (+ docstring) and the marked oldformatCrew if/else clause
+- data/modules/CrewContracts/CrewContracts.lua:
+  + function for Event.Register "onGameStart": remove the conversion of old-style to new-style crewMember
+
