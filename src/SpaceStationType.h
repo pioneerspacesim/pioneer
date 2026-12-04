@@ -68,11 +68,7 @@ enum class DockStage { // <enum scope='DockStage' name=DockStage public>
 class SpaceStationType {
 public:
 	typedef std::map<DockStage, matrix4x4f> TMapBayIDMat;
-	struct BayPath {
-		TMapBayIDMat m_docking;
-		TMapBayIDMat m_leaving;
-	};
-	typedef std::map<Uint32, BayPath> BayPathMap;
+	typedef std::map<Uint32, TMapBayIDMat> BayPathMap;
 
 	struct SPort {
 		static const int BAD_PORT_ID = -1;
@@ -80,13 +76,17 @@ public:
 			portId(BAD_PORT_ID),
 			minShipSize(5000),
 			maxShipSize(-1),
-			inUse(false) {}
+			inUse(false),
+			hasExit(false) {}
 		int portId;
 		int minShipSize, maxShipSize;
 		bool inUse;
 		std::vector<std::pair<int, std::string>> bayIDs;
 		std::string name;
 		TMapBayIDMat m_approach;
+		vector3f exitPos;
+		vector3f exitDir; // unit leave direction (ship forward / out of the port)
+		bool hasExit;
 	};
 	typedef std::vector<SPort> TPorts;
 
@@ -148,6 +148,9 @@ public:
 
 	// Call functions in the station .lua
 	bool GetShipApproachWaypoints(const unsigned int port, DockStage stage, positionOrient_t &outPosOrient) const;
+
+	bool GetNearestEntrance(const vector3d &stationLocalPos, vector3d &outPos, vector3d &outDir) const;
+	bool GetNearestExit(const vector3d &stationLocalPos, vector3d &outPos, vector3d &outDir) const;
 
 	matrix4x4f GetStageTransform(int bay, DockStage stage) const;
 

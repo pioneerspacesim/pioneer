@@ -9,6 +9,7 @@
 
 #include "DynamicBody.h"
 #include "FrameId.h"
+#include "ShipAINavigateStation.h"
 #include "ship/Propulsion.h"
 
 class GunManager;
@@ -141,6 +142,7 @@ private:
 	vector3d m_reldir; // target direction relative to ship at last frame change
 	FrameId m_frameId; // last frame of ship
 	bool m_suicideRecovery;
+	StationNavigateHeading m_stationNavigate;
 };
 
 class AICmdFlyAround : public AICommand {
@@ -205,6 +207,7 @@ private:
 	double m_leadTime, m_evadeTime, m_closeTime;
 	vector3d m_leadOffset, m_leadDrift, m_lastVel;
 	int m_targetIndex; // used during deserialisation
+	StationNavigateHeading m_stationNavigate;
 };
 
 class AICmdKamikaze : public AICommand {

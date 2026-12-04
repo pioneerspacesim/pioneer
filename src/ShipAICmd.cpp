@@ -9,6 +9,7 @@
 #include "Pi.h"
 #include "Planet.h"
 #include "Ship.h"
+#include "ShipAINavigateStation.h"
 #include "Space.h"
 #include "SpaceStation.h"
 #include "perlin.h"
@@ -400,6 +401,17 @@ bool AICmdKill::TimeStepUpdate()
 	}
 
 	if (!m_target || m_target->IsDead()) return true;
+
+	// If we're inside a station, go outside rather than trying to fight inside.
+	Body *frameBody = Frame::GetFrame(m_dBody->GetFrame())->GetBody();
+	if (frameBody && frameBody->IsType(ObjectType::SPACESTATION) &&
+		AIStationNavigateInterior(m_dBody, m_prop, static_cast<SpaceStation *>(frameBody), m_stationNavigate)) {
+		if (m_child) {
+			m_child.reset();
+		}
+		m_guns->SetAllGroupsFiring(false);
+		return false;
+	}
 
 	const vector3d targpos = m_target->GetPositionRelTo(m_dBody);
 	double dist = targpos.LengthSqr();
@@ -1124,6 +1136,16 @@ bool AICmdFlyTo::TimeStepUpdate()
 	// TODO: collision needs to be processed according to vdiff, not reldir?
 
 	Body *body = Frame::GetFrame(m_frameId)->GetBody();
+	// Inside an orbital station - try to fly out the nearest exit.
+	if (body && body->IsType(ObjectType::SPACESTATION) &&
+		AIStationNavigateInterior(m_dBody, m_prop, static_cast<SpaceStation *>(body), m_stationNavigate)) {
+		if (m_child) {
+			m_child.reset();
+		}
+		m_state = -10;
+		return false;
+	}
+
 	double erad = MaxEffectRad(body, m_prop);
 	Frame *targframe = Frame::GetFrame(targframeId);
 	if ((m_target && body != m_target) || (targframe && (!m_tangent || body != targframe->GetBody()))) {
