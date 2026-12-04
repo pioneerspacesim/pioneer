@@ -152,6 +152,32 @@ end
 
 
 --
+-- Method: signContract
+--
+-- Add contract details to a candidate so they can become a crew member.
+--
+-- Parameters:
+--
+--   candidate - a candidate/crewMember object
+--   wage - numeric, weekly wage
+--   payday - game time (weekly after that), optional, if not provided then one week from now
+--   outstanding - numeric, outstanding wage debt
+--
+-- Return:
+--
+--   candidate with added contract details
+function crewlife.signContract(candidate, wage, payday, outstanding)
+	if not payday then payday = Game.time + week_in_secs end
+	candidate.contract = {
+		wage = wage,
+		payday = payday,
+		outstanding = outstanding
+	}
+	return candidate
+end
+
+
+--
 -- Function: payWages
 --
 -- Pay wages. Triggered by contractRunner.
@@ -317,7 +343,7 @@ local crewAvailable = function ()
 			-- for old saves compatibility
 			-- conversion of old-style to new-style crewMember
 			-- can be removed after SAVEBUMP
-			crewMember = crewlife.newCrew(nil, crewMember)
+			crewMember = crewlife.newCandidate(nil, crewMember)
 			--
 
 		end
@@ -403,18 +429,18 @@ end
 
 
 --
--- Method: newCrew
+-- Method: newCandidate
 --
--- Creates a new (potential) crew member with all needed stats.
+-- Creates a new crew candidate with all needed stats.
 --
 -- Parameters:
 --	 station - the SpaceStation that initiated the crew creation (for example for an ad, not necessarily their home)
 --	 oldformatCrew - previously existing crew member that needs format updates for save compatibility (remove after SAVEBUMP)
 --
 -- Returns:
---	 crew - a crew member object
-crewlife.newCrew = function(station, oldformatCrew)
-	local crewMember
+--	 candidate - a candidate object
+crewlife.newCandidate = function(station, oldformatCrew)
+	local candidate
 
 	-- Fallback if initiating station can't be provided is the closest station within 30 ly
 	if not station then
@@ -423,40 +449,40 @@ crewlife.newCrew = function(station, oldformatCrew)
 	end
 
 	if not oldformatCrew then
-		crewMember = Character.New()
+		candidate = Character.New()
 		-- Roll new stats, with a 1/3 chance that they're utterly inexperienced
-		crewMember:RollNew(rand:Integer(0, 2) > 0)
+		candidate:RollNew(rand:Integer(0, 2) > 0)
 		-- Make them a title if they're good at anything
-		local maxScore = math.max(crewMember.engineering,
-			crewMember.piloting,
-			crewMember.navigation,
-			crewMember.sensors)
+		local maxScore = math.max(candidate.engineering,
+			candidate.piloting,
+			candidate.navigation,
+			candidate.sensors)
 		if maxScore > 45 then
-			if crewMember.engineering == maxScore then crewMember.title = lui.SHIPS_ENGINEER end
-			if crewMember.piloting == maxScore then crewMember.title = lui.PILOT end
-			if crewMember.navigation == maxScore then crewMember.title = lui.NAVIGATOR end
-			if crewMember.sensors == maxScore then crewMember.title = lui.SENSORS_AND_DEFENCE end
+			if candidate.engineering == maxScore then candidate.title = lui.SHIPS_ENGINEER end
+			if candidate.piloting == maxScore then candidate.title = lui.PILOT end
+			if candidate.navigation == maxScore then candidate.title = lui.NAVIGATOR end
+			if candidate.sensors == maxScore then candidate.title = lui.SENSORS_AND_DEFENCE end
 		end
 	else
 		-- for old saves compatibility
 		-- conversion of old-style to new-style crewMember
 		-- can be removed after SAVEBUMP
-		crewMember = oldformatCrew
+		candidate = oldformatCrew
 		--
 	end
 
 	-- pick affinity for civilization and home and setup memories
-	if not crewMember.civaffinity then
-		crewMember.civaffinity = rand:Integer(1, 3)
+	if not candidate.civaffinity then
+		candidate.civaffinity = rand:Integer(1, 3)
 	end
-	if not crewMember.homeStation then
-		crewMember.homeStation, crewMember.lastHomeVisit = crewlife.findHome(station)
+	if not candidate.homeStation then
+		candidate.homeStation, candidate.lastHomeVisit = crewlife.findHome(station)
 	end
-	if not crewMember.memories then
-		crewMember.memories = {}
+	if not candidate.memories then
+		candidate.memories = {}
 	end
 
-	return crewMember
+	return candidate
 end
 
 

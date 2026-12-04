@@ -50,7 +50,8 @@ debugView.registerTab("debug-crew", {
 
 		if ui.button("Hire Crew", Vector2(100, 0)) then
 			if Game.player:CrewNumber() < ShipDef[Game.player.shipId].maxCrew then
-				local newCrewMember = crewlife.newCrew()
+                local newCrewMember = crewlife.newCandidate()
+				newCrewMember = crewlife.signContract(newCrewMember, 20, nil, 0)
 				Game.player:Enroll(newCrewMember)
 				crewlife.onJoinCrew(Game.player, newCrewMember)
 			end

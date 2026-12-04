@@ -17,8 +17,6 @@ local utils = require 'utils'
 local l = Lang.GetResource("module-crewcontracts")
 local crewlife = require 'modules.CrewContracts.CrewLife'
 
-local wage_period = 604800 -- a week of seconds
-
 -- The contract for a crew member is a table containing their weekly wage,
 -- the date that they should next be paid and the amount outstanding if
 -- the player has been unable to pay them.
@@ -223,12 +221,8 @@ local onChat = function(form, ref, option)
 
 			if candidate:TestRoll('playerRelationship',15) then
 				-- Boosting roll by 15, because they want to work
-				if Game.player:Enroll(candidate) then
-					candidate.contract = {
-						wage = offer,
-						payday = Game.time + wage_period,
-						outstanding = 0
-					}
+                if Game.player:Enroll(candidate) then
+					candidate = crewlife.signContract(candidate, offer, nil, 0)
 					form:SetMessage(l.THANKS_ILL_GET_SETTLED_ON_BOARD_IMMEDIATELY)
 					form:AddOption(l.GO_BACK, 0)
 					for k,v in ipairs(nonPersistentCharactersForCrew[station]) do
@@ -424,7 +418,7 @@ local onCreateBB = function (station)
 
 	-- Number is based on population, nicked from Assassinations.lua and tweaked
 	for i = 1, Engine.rand:Poisson(N_equilibrium(station)) do
-		table.insert(nonPersistentCharactersForCrew[station], crewlife.newCrew(station, nil))
+		table.insert(nonPersistentCharactersForCrew[station], crewlife.newCandidate(station, nil))
 	end
 end
 Event.Register("onCreateBB", onCreateBB)
@@ -454,7 +448,7 @@ local onUpdateBB = function (station)
 
 	-- spawn a new crew advert, call for each station
 	if Engine.rand:Number(0,1) <= prod then
-		table.insert(nonPersistentCharactersForCrew[station], 1, crewlife.newCrew(station, nil))
+		table.insert(nonPersistentCharactersForCrew[station], 1, crewlife.newCandidate(station, nil))
 	end
 
 	if prod > 1 then print("Warning: crew market not in equilibrium") end
@@ -483,7 +477,7 @@ Event.Register("onGameStart", function()
 		-- can be removed after SAVEBUMP
 		for station, crewdata in pairs(nonPersistentCharactersForCrew) do
 			for i, crewMember in pairs(crewdata) do
-				crewdata[i] = crewlife.newCrew(station, crewMember)
+				crewdata[i] = crewlife.newCandidate(station, crewMember)
 			end
 			nonPersistentCharactersForCrew[station] = crewdata
 		end
