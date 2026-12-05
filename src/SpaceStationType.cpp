@@ -24,6 +24,18 @@ std::vector<SpaceStationType *> SpaceStationType::orbitalTypes;
 
 static std::map<std::string, SpaceStationType> s_allTypes;
 
+// How far past the real exit the on-rails undock finishes
+static const float UNDOCK_EXIT_MARGIN = 500.0f;
+
+static void SetPortExitFromTag(SpaceStationType::SPort &port, const matrix4x4f &tag)
+{
+	matrix4x4f m = tag;
+	m.Renormalize();
+	port.exitDir = (-m.Back()).Normalized();
+	port.exitPos = m.GetTranslate();
+	port.hasExit = true;
+}
+
 SpaceStationType::SpaceStationType(const std::string &id_, const std::string &path_) :
 	id(id_),
 	model(0),
@@ -121,6 +133,28 @@ void SpaceStationType::OnSetupComplete()
 		m_ports.push_back(new_port);
 	}
 
+	// Get the landing pad exit waypoints from the model
+	for (SceneGraph::Tag *exitTag : exit_mts) {
+		int exitPort = 0;
+		if (1 != sscanf(exitTag->GetName().c_str(), "exit_port%d", &exitPort) || exitPort <= 0)
+			continue;
+		for (SPort &port : m_ports) {
+			if (port.portId != exitPort)
+				continue;
+			SetPortExitFromTag(port, exitTag->GetGlobalTransform());
+			break;
+		}
+	}
+	// Also get the approach waypoint
+	for (SPort &port : m_ports) {
+		if (port.hasExit)
+			continue;
+		TMapBayIDMat::const_iterator ap2 = port.m_approach.find(DockStage::APPROACH2);
+		if (ap2 == port.m_approach.end())
+			continue;
+		SetPortExitFromTag(port, ap2->second);
+	}
+
 	for (auto locIter : locator_mts) {
 		int bay, portId;
 		int minSize, maxSize;
@@ -133,30 +167,26 @@ void SpaceStationType::OnSetupComplete()
 		PiVerify(bay > 0 && portId > 0);
 
 		// find the port and setup the rest of it's information
-#ifndef NDEBUG
-		bool bFoundPort = false;
-#endif
+		SPort *port = nullptr;
 		matrix4x4f approach1(0.0);
 		matrix4x4f approach2(0.0);
 		for (auto &rPort : m_ports) {
 			if (rPort.portId == portId) {
+				port = &rPort;
 				rPort.minShipSize = std::min(minSize, rPort.minShipSize);
 				rPort.maxShipSize = std::max(maxSize, rPort.maxShipSize);
 				rPort.bayIDs.push_back(std::make_pair(bay - 1, padname));
-#ifndef NDEBUG
-				bFoundPort = true;
-#endif
 				approach1 = rPort.m_approach[DockStage::APPROACH1];
 				approach2 = rPort.m_approach[DockStage::APPROACH2];
 				break;
 			}
 		}
-		assert(bFoundPort);
+		assert(port);
 
 		// now build the docking/leaving waypoints
 		if (SURFACE == dockMethod) {
 			// ground stations don't have leaving waypoints.
-			m_bayPaths[bay].m_docking[DockStage::DOCKED] = locTransform; // final (docked)
+			m_bayPaths[bay][DockStage::DOCKED] = locTransform; // final (docked)
 			lastDockStage = DockStage::DOCK_ANIMATION_NONE;
 			lastUndockStage = DockStage::UNDOCK_ANIMATION_NONE;
 		} else {
@@ -197,20 +227,39 @@ void SpaceStationType::OnSetupComplete()
 					Output("No point found on line segment");
 				}
 			}
-			m_bayPaths[bay].m_docking[DockStage::DOCK_ANIMATION_1] = locTransform;
-			m_bayPaths[bay].m_docking[DockStage::DOCK_ANIMATION_1].SetTranslate(intersectionPos);
+			m_bayPaths[bay][DockStage::DOCK_ANIMATION_1] = locTransform;
+			m_bayPaths[bay][DockStage::DOCK_ANIMATION_1].SetTranslate(intersectionPos);
 			// final (docked)
-			m_bayPaths[bay].m_docking[DockStage::DOCK_ANIMATION_2] = locTransform;
+			m_bayPaths[bay][DockStage::DOCK_ANIMATION_2] = locTransform;
 			lastDockStage = DockStage::DOCK_ANIMATION_2;
 
-			m_bayPaths[bay].m_docking[DockStage::DOCKED] = locTransform;
+			m_bayPaths[bay][DockStage::DOCKED] = locTransform;
 
-			// create the leaving locators
+			// Leaving: rise onto the corridor axis (pad facing), then fly along
+			// the exit tag's forward axis, extended by 500m for a safety margin
+			matrix4x4f midOrient = locTransform;
+			midOrient.SetTranslate(intersectionPos);
 
-			// above the pad
-			m_bayPaths[bay].m_docking[DockStage::UNDOCK_ANIMATION_1] = locTransform;
-			m_bayPaths[bay].m_docking[DockStage::UNDOCK_ANIMATION_1].SetTranslate(intersectionPos);
-			lastUndockStage = DockStage::UNDOCK_ANIMATION_1;
+			matrix4x4f endOrient = midOrient;
+			if (port->hasExit) {
+				const vector3f leaveDir = port->exitDir;
+				const vector3f back = (-leaveDir).Normalized();
+				vector3f up = midOrient.Up();
+				up = up - back * up.Dot(back);
+				if (up.LengthSqr() < 1e-6f) {
+					up = midOrient.Right();
+					up = up - back * up.Dot(back);
+				}
+				up = up.Normalized();
+				const vector3f right = up.Cross(back).Normalized();
+				up = back.Cross(right).Normalized();
+				endOrient = matrix4x4f(matrix3x3f::FromVectors(right, up, back),
+					port->exitPos + leaveDir * UNDOCK_EXIT_MARGIN);
+			}
+
+			m_bayPaths[bay][DockStage::UNDOCK_ANIMATION_1] = midOrient;
+			m_bayPaths[bay][DockStage::UNDOCK_ANIMATION_2] = endOrient;
+			lastUndockStage = DockStage::UNDOCK_ANIMATION_2;
 		}
 	}
 
@@ -265,6 +314,50 @@ bool SpaceStationType::GetShipApproachWaypoints(const unsigned int port, DockSta
 		}
 	}
 	return gotOrient;
+}
+
+bool SpaceStationType::GetNearestEntrance(const vector3d &stationLocalPos, vector3d &outPos, vector3d &outDir) const
+{
+	bool found = false;
+	double bestDistSqr = 0.0;
+
+	for (const SPort &port : m_ports) {
+		TMapBayIDMat::const_iterator ap2 = port.m_approach.find(DockStage::APPROACH2);
+		if (ap2 == port.m_approach.end())
+			continue;
+
+		const matrix4x4f &mt = ap2->second;
+		const vector3d pos(mt.GetTranslate());
+		const double distSqr = (pos - stationLocalPos).LengthSqr();
+		if (!found || distSqr < bestDistSqr) {
+			bestDistSqr = distSqr;
+			outPos = pos;
+			outDir = vector3d((-mt.Back()).Normalized());
+			found = true;
+		}
+	}
+	return found;
+}
+
+bool SpaceStationType::GetNearestExit(const vector3d &stationLocalPos, vector3d &outPos, vector3d &outDir) const
+{
+	bool found = false;
+	double bestDistSqr = 0.0;
+
+	for (const SPort &port : m_ports) {
+		if (!port.hasExit)
+			continue;
+
+		const vector3d pos(port.exitPos);
+		const double distSqr = (pos - stationLocalPos).LengthSqr();
+		if (!found || distSqr < bestDistSqr) {
+			bestDistSqr = distSqr;
+			outPos = pos;
+			outDir = vector3d(port.exitDir);
+			found = true;
+		}
+	}
+	return found;
 }
 /*static*/
 void SpaceStationType::Init()
@@ -348,5 +441,5 @@ const char *SpaceStationType::DockStageName(DockStage s) const {
 
 matrix4x4f SpaceStationType::GetStageTransform(int bay, DockStage stage) const
 {
-	return m_bayPaths.at(bay + 1).m_docking.at(stage);
+	return m_bayPaths.at(bay + 1).at(stage);
 }
