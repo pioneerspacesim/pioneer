@@ -2451,6 +2451,10 @@
     "description": "Station tab name",
     "message": "Ship Repairs & Paintshop"
   },
+  "SHIP_TOO_BIG_FOR_STATION": {
+    "description": "Ship market error message when no docking bay can fit the purchased hull",
+    "message": "No free docking bay at this station can accommodate that ship."
+  },
   "SHIP_TYPE": {
     "description": "",
     "message": "Ship Type"

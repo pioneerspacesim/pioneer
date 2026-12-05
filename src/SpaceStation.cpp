@@ -20,6 +20,7 @@
 #include "Player.h"
 #include "Quaternion.h"
 #include "Ship.h"
+#include "ShipType.h"
 #include "Space.h"
 #include "SpaceStationType.h"
 #include "StringF.h"
@@ -273,21 +274,60 @@ int SpaceStation::NumShipsDocked() const
 int SpaceStation::GetFreeDockingPort(const Ship *s) const
 {
 	assert(s);
+	return GetFreeDockingPort(s->GetAabb().GetRadius());
+}
+
+int SpaceStation::GetFreeDockingPort(double bboxRad, int treatBayAsFree) const
+{
+	auto bayFits = [this, bboxRad](int bay) -> bool {
+		const SpaceStationType::SPort *const pPort = m_type->FindPortByBay(bay);
+		if (!pPort)
+			return false;
+		return pPort->minShipSize < bboxRad && bboxRad < pPort->maxShipSize;
+	};
+
+	// Prefer the caller's current bay when it still fits (for when player is trading in a ship)
+	if (treatBayAsFree >= 0 && bayFits(treatBayAsFree))
+		return treatBayAsFree;
+
 	for (unsigned int i = 0; i < m_type->NumDockingPorts(); i++) {
-		if (m_shipDocking[i].ship == nullptr) {
-			// size-of-ship vs size-of-bay check
-			const SpaceStationType::SPort *const pPort = m_type->FindPortByBay(i);
-			if (!pPort) continue;
-
-			const Aabb &bbox = s->GetAabb();
-			const double bboxRad = bbox.GetRadius();
-
-			if (pPort->minShipSize < bboxRad && bboxRad < pPort->maxShipSize) {
-				return i;
-			}
-		}
+		if (int(i) == treatBayAsFree)
+			continue;
+		if (m_shipDocking[i].ship != nullptr)
+			continue;
+		if (bayFits(int(i)))
+			return int(i);
 	}
 	return -1;
+}
+
+bool SpaceStation::CanAccommodateShipType(const Ship *dockedShip, const std::string &typeId) const
+{
+	const int currentBay = GetMyDockingPort(dockedShip);
+	const ShipType *type = ShipType::Get(typeId.c_str());
+	SceneGraph::Model *model = Pi::FindModel(type->modelName);
+	return GetFreeDockingPort(model->GetCollisionMesh()->GetAabb().GetRadius(), currentBay) >= 0;
+}
+
+bool SpaceStation::UpdateDockedShip(Ship *ship)
+{
+	const int oldBay = GetMyDockingPort(ship);
+	const int newBay = GetFreeDockingPort(ship->GetAabb().GetRadius(), oldBay);
+
+	if (newBay >= 0 && newBay != oldBay) {
+		// We changed bays - center on the new pad
+		m_shipDocking[newBay].fromPos = vector3d(0.0);
+		m_shipDocking[newBay].fromRot = Quaterniond(1.0, 0.0, 0.0, 0.0);
+		SwapDockedShipsPort(oldBay, newBay);
+	}
+
+	const int bay = (newBay >= 0) ? newBay : oldBay;
+	const Aabb &bbox = ship->GetAabb();
+	const float bboxRad = vector2f(float(bbox.max.x), float(bbox.max.z)).Length();
+	m_shipDocking[bay].maxOffset = calculate_max_offset_squared(m_type->FindPortByBay(bay)->maxShipSize, bboxRad);
+	PositionDockedShip(ship, bay);
+
+	return newBay >= 0;
 }
 
 void SpaceStation::SetDocked(Ship *ship, const int bay)
