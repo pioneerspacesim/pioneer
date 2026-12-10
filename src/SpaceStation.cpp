@@ -20,6 +20,7 @@
 #include "Player.h"
 #include "Quaternion.h"
 #include "Ship.h"
+#include "ShipAIPath.h"
 #include "Space.h"
 #include "SpaceStationType.h"
 #include "StringF.h"
@@ -71,6 +72,8 @@ SpaceStation::SpaceStation(const Json &jsonObj, Space *space) :
 				sd.fromPos = shipDockingArrayEl["from_pos"];
 			if (shipDockingArrayEl.count("from_rot"))
 				sd.fromRot = shipDockingArrayEl["from_rot"];
+			if (shipDockingArrayEl.count("blocked_wait"))
+				sd.blockedWait = shipDockingArrayEl["blocked_wait"];
 		}
 
 		// retrieve each of the port details and bay IDs
@@ -121,6 +124,7 @@ void SpaceStation::SaveToJson(Json &jsonObj, Space *space)
 			shipDockingArrayEl["stage_pos"] = m_shipDocking[i].stagePos; // stagePos is a double but was saved as a float in pre-JSON system for some reason (saved as double here).
 			shipDockingArrayEl["from_pos"] = m_shipDocking[i].fromPos;
 			shipDockingArrayEl["from_rot"] = m_shipDocking[i].fromRot;
+			shipDockingArrayEl["blocked_wait"] = m_shipDocking[i].blockedWait;
 		}
 		shipDockingArray.push_back(shipDockingArrayEl); // Append ship docking object to array.
 	}
@@ -413,7 +417,6 @@ bool SpaceStation::OnCollision(Body *b, Uint32 flags, double relVel)
 	if (!(flags & (SceneGraph::CollisionGeometry::DOCKING | SceneGraph::CollisionGeometry::ENTRANCE))) return true;
 
 	Ship *s = static_cast<Ship *>(b);
-	if(s->ManualDocking() && (flags & SceneGraph::CollisionGeometry::ENTRANCE)) return false;
 
 	bool touchOrbitalPad = (flags & SceneGraph::CollisionGeometry::DOCKING) && !IsGroundStation();
 
@@ -426,6 +429,10 @@ bool SpaceStation::OnCollision(Body *b, Uint32 flags, double relVel)
 	}
 
 	bool bayUnavailable = bay == -1 || IsPortLocked(bay) || m_shipDocking[bay].stage == DockStage::NONE;
+	// ENTRANCE meshes are docking triggers, not physical objects, so we shouldn't
+	// actually collide with them if we're not in a docking approach phase.
+	if ((flags & SceneGraph::CollisionGeometry::ENTRANCE) && (s->ManualDocking() || bayUnavailable))
+		return false;
 	if (bayUnavailable) {
 		return DoShipDamage(s, flags, relVel);
 	}
@@ -547,7 +554,8 @@ void SpaceStation::SwitchToStage(Uint32 bay, DockStage stage)
 		if (m_type->NumUndockStages() > 0) {
 			SwitchToStage(bay, DockStage::UNDOCK_ANIMATION_1);
 		} else {
-			SwitchToStage(bay, DockStage::UNDOCK_END);
+			// No undock animation, so just wait until vertical takeoff path is clear.
+			dt.stage = DockStage::UNDOCK_BEGIN;
 		}
 		break;
 	}
@@ -625,8 +633,41 @@ void SpaceStation::DockingUpdate(const double timeStep)
 			dt.stagePos += timeStep / DOCKING_CLEARANCE_TIMEOUT;
 			continue;
 
+		case DockStage::UNDOCK_BEGIN:
+			if (m_type->NumUndockStages() > 0) {
+				SwitchToStage(i, DockStage::UNDOCK_ANIMATION_1);
+			} else {
+				// It's a ground takeoff. Wait until a ship-sized vertical tube above the pad is clear of obstacles
+				Ship *ship = dt.ship;
+				const double shipRad = ship->GetPhysRadius();
+				const vector3d up = GetBayTransform(i).Up().NormalizedSafe();
+				if (IsTubeClearOfObstacles(Frame::GetFrame(ship->GetFrame())->GetCollisionSpace(),
+						ship->GetPosition(), up, 4.0 * shipRad, shipRad, ship->GetGeom(), ship->GetFrame())) {
+					dt.blockedWait = 0.0;
+					SwitchToStage(i, DockStage::UNDOCK_END);
+				} else {
+					dt.blockedWait += timeStep;
+				}
+			}
+			continue;
+
 		default:
 			break;
+		}
+
+		// It's a docking or undocking on rails. Check a ship-sized tube ahead, and wait if there are any obstacles
+		if (SpaceStationType::IsDockAnimStage(dt.stage) || SpaceStationType::IsUndockAnimStage(dt.stage)) {
+			if (!IsRailAnimTubeClear(i)) {
+				dt.blockedWait += timeStep;
+				if (dt.blockedWait >= DOCKING_CLEARANCE_TIMEOUT) {
+					if (SpaceStationType::IsDockAnimStage(dt.stage))
+						AbortDockingForObstacle(i);
+					else
+						SwitchToStage(i, DockStage::UNDOCK_END);
+				}
+				continue;
+			}
+			dt.blockedWait = 0.0;
 		}
 
 		// by default docking or undocking animation occurs
@@ -931,8 +972,44 @@ double SpaceStation::GetUndockAnimStageDuration(int bay, DockStage stage) const
 	vector3f p1 = vector3f(dt.fromPos);
 	vector3f p2 = m_type->GetStageTransform(bay, stage).GetTranslate();
 	float stageLength = (p2 - p1).Length();
-	float averageVelocity = 10; // m/s
+	float averageVelocity = stage == m_type->LastUndockStage() ? 25 : 10; // m/s
 	return stageLength / averageVelocity;
+}
+
+bool SpaceStation::IsRailAnimTubeClear(Uint32 bay) const
+{
+	const shipDocking_t &dt = m_shipDocking[bay];
+	Ship *ship = dt.ship;
+
+	const vector3d shipPos = ship->GetPosition();
+	const vector3d targetLocal = vector3d(m_type->GetStageTransform(bay, dt.stage).GetTranslate());
+	const vector3d targetPos = GetPosition() + GetOrient() * targetLocal;
+	const vector3d toTarget = targetPos - shipPos;
+	const double dist = toTarget.Length();
+	if (dist < 1.0)
+		return true;
+
+	const double shipRad = ship->GetPhysRadius();
+	return IsTubeClearOfObstacles(Frame::GetFrame(ship->GetFrame())->GetCollisionSpace(),
+		shipPos, toTarget / dist, dist, shipRad, ship->GetGeom(), ship->GetFrame());
+}
+
+void SpaceStation::AbortDockingForObstacle(Uint32 bay)
+{
+	shipDocking_t &dt = m_shipDocking[bay];
+	Ship *ship = dt.ship;
+
+	// Release the ship where it is so autopilot can re-request clearance and re-approach.
+	ship->SetFlightState(Ship::FLYING);
+	ship->SetAngVelocity(GetAngVelocity());
+	ship->ClearThrusterState();
+
+	dt.ship = nullptr;
+	dt.stage = DockStage::NONE;
+	dt.stagePos = 0.0;
+	dt.blockedWait = 0.0;
+	m_doorAnimationStep = -0.3;
+	LuaEvent::Queue("onDockingClearanceExpired", this, ship);
 }
 
 bool SpaceStation::CalcInteriorLighting(const Body *b, Color4ub &sLight, double& sIntense) const

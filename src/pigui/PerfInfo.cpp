@@ -11,6 +11,7 @@
 #include "Pi.h"
 #include "Player.h"
 #include "SectorView.h"
+#include "ShipAIPath.h"
 #include "Space.h"
 #include "core/Log.h"
 #include "graphics/Renderer.h"
@@ -526,8 +527,13 @@ void PerfInfo::DrawWorldViewStats()
 	bool showColl = m_state->playerModelDebugFlags & Flags::DEBUG_COLLMESH;
 	bool showBBox = m_state->playerModelDebugFlags & Flags::DEBUG_BBOX;
 	bool showTags = m_state->playerModelDebugFlags & Flags::DEBUG_TAGS;
+	bool showPathRays = AIPathGetDebugDrawRays();
 
 	bool changed = ImGui::Checkbox("Show Collision Mesh", &showColl);
+
+	if (ImGui::Checkbox("Show Collision Probe Rays", &showPathRays))
+		AIPathSetDebugDrawRays(showPathRays);
+
 	changed |= ImGui::Checkbox("Show Bounding Box", &showBBox);
 	changed |= ImGui::Checkbox("Show Tag Locations", &showTags);
 
