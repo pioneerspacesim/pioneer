@@ -10,6 +10,7 @@
 #include "Planet.h"
 #include "Ship.h"
 #include "ShipAINavigateStation.h"
+#include "ShipAIPath.h"
 #include "Space.h"
 #include "SpaceStation.h"
 #include "perlin.h"
@@ -1425,6 +1426,9 @@ bool AICmdDock::TimeStepUpdate()
 			ship->AIMessage(Ship::AIERROR_REFUSED_PERM);
 			return true;
 		}
+		// Fresh clearance (including after an abort) should restart from APPROACH1.
+		m_state = eDockGetDataStart;
+		m_child.reset();
 	}
 
 	// state 0,2: Get docking data
@@ -1488,6 +1492,23 @@ bool AICmdDock::TimeStepUpdate()
 	}
 	if (af < 0.01) {
 		af = m_prop->AIFaceUpdir(trot * m_dockupdir, av) - ang;
+	}
+
+	// Stop and wait if something is in a ship-sized tube between the ship and the pad
+	vector3d tubeRel = relpos;
+	if (m_state == eDockFlyToEnd) {
+		SpaceStationType::positionOrient_t padwp;
+		if (m_target->GetStationType()->GetShipApproachWaypoints(port, DockStage::APPROACH2, padwp)) {
+			const vector3d padPos = m_target->GetOrient() * padwp.pos + m_target->GetPosition();
+			tubeRel = GetPosInFrame(m_dBody->GetFrame(), m_target->GetFrame(), padPos) - m_dBody->GetPosition();
+		}
+	}
+	const double tubeDist = tubeRel.Length();
+	if (tubeDist > 1.0 &&
+		!IsTubeClearOfObstacles(Frame::GetFrame(m_dBody->GetFrame())->GetCollisionSpace(), m_dBody->GetPosition(),
+			tubeRel.NormalizedSafe(), tubeDist, ship->GetPhysRadius(), ship->GetGeom(), m_dBody->GetFrame())) {
+		m_prop->AIChangeVelDir((-relvel) * m_dBody->GetOrient());
+		return false;
 	}
 
 	m_prop->AIChangeVelDir(vdiff * m_dBody->GetOrient());

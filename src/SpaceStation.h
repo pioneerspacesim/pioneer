@@ -104,6 +104,8 @@ private:
 	void LockPort(const int bay, const bool lockIt);
 	double GetDockAnimStageDuration(const int bay, const DockStage stage) const;
 	double GetUndockAnimStageDuration(const int bay, const DockStage stage) const;
+	bool IsRailAnimTubeClear(Uint32 bay) const;
+	void AbortDockingForObstacle(Uint32 bay);
 
 	struct shipDocking_t {
 		shipDocking_t() :
@@ -113,7 +115,8 @@ private:
 			stagePos(0),
 			fromPos(0.0),
 			fromRot(1.0, 0.0, 0.0, 0.0),
-			maxOffset(0)
+			maxOffset(0),
+			blockedWait(0)
 		{}
 
 		Ship *ship;
@@ -123,6 +126,7 @@ private:
 		vector3d fromPos; // in station model coords
 		Quaterniond fromRot;
 		double maxOffset;
+		double blockedWait; // game-time seconds waited for a clear rail tube
 	};
 	typedef std::vector<shipDocking_t>::const_iterator constShipDockingIter;
 	typedef std::vector<shipDocking_t>::iterator shipDockingIter;

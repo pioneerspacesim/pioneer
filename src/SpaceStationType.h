@@ -136,6 +136,19 @@ public:
 			int(s) < int(DockStage::UNDOCK_STAGES_END);
 	}
 
+	// On-rails dock/undock animation stages (not clearance / touchdown / etc).
+	static bool IsDockAnimStage(DockStage s) {
+		return
+			int(s) > int(DockStage::DOCK_ANIMATION_NONE) &&
+			int(s) < int(DockStage::DOCK_ANIMATION_MAX);
+	}
+
+	static bool IsUndockAnimStage(DockStage s) {
+		return
+			int(s) > int(DockStage::UNDOCK_ANIMATION_NONE) &&
+			int(s) < int(DockStage::UNDOCK_ANIMATION_MAX);
+	}
+
 	static DockStage NextAnimStage(DockStage s) {
 		return DockStage(int(s) + 1);
 	}

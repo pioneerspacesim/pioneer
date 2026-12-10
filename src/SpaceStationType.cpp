@@ -430,6 +430,7 @@ DockStage SpaceStationType::PivotStage(DockStage s) const {
 		case DockStage::LEAVE:
 		case DockStage::APPROACH1:
 		case DockStage::APPROACH2:
+		case DockStage::UNDOCK_BEGIN: // Ground no-rail undock waits here for a clear takeoff tube.
 			return DockStage::NONE;
 		default: return s;
 	}
