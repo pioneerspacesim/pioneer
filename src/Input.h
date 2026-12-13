@@ -166,7 +166,7 @@ public:
 
 	// Call EnableBindings() to temporarily disable handling input bindings while
 	// you're recording a new input binding or are in a modal window.
-	void EnableBindings(bool enabled) { m_enableBindings = enabled; }
+	void EnableBindings(bool enabled);
 
 	// Save the given action or axis bindings back to the config
 	void SaveActionBinding(InputBindings::Action *action, const std::string &id);

@@ -138,7 +138,6 @@ void GuiApplication::PollEvents()
 			// don't process mouse event any further, imgui already handled it
 			switch (event.type) {
 			case SDL_MOUSEBUTTONDOWN:
-			case SDL_MOUSEBUTTONUP:
 			case SDL_MOUSEWHEEL:
 			case SDL_MOUSEMOTION:
 				continue;
@@ -149,7 +148,6 @@ void GuiApplication::PollEvents()
 			// don't process keyboard event any further, imgui already handled it
 			switch (event.type) {
 			case SDL_KEYDOWN:
-			case SDL_KEYUP:
 			case SDL_TEXTINPUT:
 				continue;
 			default: break;
