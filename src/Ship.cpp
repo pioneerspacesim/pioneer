@@ -1341,9 +1341,14 @@ void Ship::StaticUpdate(const float timeStep)
 	UpdateAlertState();
 
 	/* FUEL SCOOPING!!!!!!!!! */
+	FuelScoopUIPhase desiredPhase = FuelScoopUIPhase::INACTIVE;
 	if (m_flightState == FLYING && m_stats.fuel_scoop_cap > 0) {
 		// TODO: this isn't the cleanest, but at least it's performant and the
 		// fiddly bits are delegated to Lua
+
+		bool inScoopRange = false;
+		double speed_times_density = 0.0;
+
 		Frame *frame = Frame::GetFrame(GetFrame());
 		Body *astro = frame->GetBody();
 		if (astro && astro->IsType(ObjectType::PLANET)) {
@@ -1357,7 +1362,7 @@ void Ship::StaticUpdate(const float timeStep)
 				const vector3d vdir = GetVelocity().Normalized();
 				const vector3d pdir = -GetOrient().VectorZ();
 				const double dot = vdir.Dot(pdir);
-				const double speed_times_density = speed * density;
+				speed_times_density = speed * density;
 				/*
 				 * speed = m/s, density = g/cm^3 -> T/m^3, pressure = Pa -> N/m^2 -> kg/(m*s^2)
 				 * m    T      kg         m*kg^2           kg^2
@@ -1366,17 +1371,54 @@ void Ship::StaticUpdate(const float timeStep)
 				 *
 				 * fuel_scoop_cap = area, m^2. rate = kg^2/(m*s^3) = (Pa*kg)/s^2
 				 */
-				const double hydrogen_density = 0.0002;
-				if ((m_stats.free_cargo > 0) && (dot > 0.90) && speed_times_density > (100.0 * 0.3)) {
-					const double rate = speed_times_density * hydrogen_density * double(m_stats.fuel_scoop_cap);
-					m_hydrogenScoopedAccumulator += rate * timeStep;
-					if (m_hydrogenScoopedAccumulator > 1) {
-						const double scoopedTons = floor(m_hydrogenScoopedAccumulator);
-						LuaEvent::Queue("onShipScoopFuel", this, p, scoopedTons);
-						m_hydrogenScoopedAccumulator -= scoopedTons;
-					}
+				inScoopRange = (dot > 0.90) && speed_times_density > (100.0 * 0.3);
+			}
+		}
+
+		const double fuelBefore = GetFuel();
+		const double tankMass = GetShipType()->fuelTankMass;
+		const bool tankHasSpace = fuelBefore < 1.0;
+		const bool cargoHasSpace = m_stats.free_cargo > 0;
+
+		if (inScoopRange && (tankHasSpace || cargoHasSpace)) {
+			const double hydrogen_density = 0.0002;
+			double scooped = speed_times_density * hydrogen_density * double(m_stats.fuel_scoop_cap) * timeStep;
+
+			// Fill the thruster tank first (fractional tonnes)
+			if (tankHasSpace) {
+				const double space = (1.0 - fuelBefore) * tankMass;
+				const double toTank = std::min(scooped, space);
+				SetFuel(fuelBefore + toTank / tankMass);
+				UpdateFuelStats();
+				Properties().Set("fuel", GetFuel() * 100);
+				scooped -= toTank;
+			}
+
+			// Remainder goes into cargo hold (whole tonnes)
+			if (scooped > 0.0 && cargoHasSpace) {
+				m_hydrogenScoopedAccumulator += scooped;
+				if (m_hydrogenScoopedAccumulator > 1.0) {
+					const double scoopedTons = floor(m_hydrogenScoopedAccumulator);
+					const double unused = LuaObject<Ship>::CallMethod<double>(this, "OnScoopFuel", scoopedTons);
+					m_hydrogenScoopedAccumulator -= scoopedTons - unused;
 				}
 			}
+
+			if (GetFuel() < 1.0)
+				desiredPhase = FuelScoopUIPhase::MAIN_TANK;
+			else if (m_stats.free_cargo > 0)
+				desiredPhase = FuelScoopUIPhase::CARGO;
+		}
+	}
+
+	// Notify the player with comms messages about the current state of fuel scooping
+	if (m_fuelScoopUIPhase != desiredPhase) {
+		m_fuelScoopUIPhase = desiredPhase;
+		if (IsType(ObjectType::PLAYER)) {
+			const char *msg =
+				desiredPhase == FuelScoopUIPhase::MAIN_TANK ? "tank" :
+				desiredPhase == FuelScoopUIPhase::CARGO ? "cargo" : "stop";
+			LuaEvent::Queue("onShipScoopFuel", this, msg);
 		}
 	}
 

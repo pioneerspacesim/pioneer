@@ -368,6 +368,8 @@ private:
 	std::string m_shipName;
 
 	double m_hydrogenScoopedAccumulator = 0;
+	enum class FuelScoopUIPhase : uint8_t { INACTIVE = 0, MAIN_TANK, CARGO };
+	FuelScoopUIPhase m_fuelScoopUIPhase = FuelScoopUIPhase::INACTIVE;
 
 	double m_latestSpawnTime = 0.0;
 

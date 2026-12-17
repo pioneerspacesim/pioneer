@@ -463,9 +463,21 @@
     "description": "",
     "message": "Fuel"
   },
+  "FUEL_SCOOP_ACTIVE_FILLING_MAIN_TANK": {
+    "description": "Shown once when the fuel scoop starts filling the thruster tank",
+    "message": "Fuel scoop active. Filling main tank."
+  },
+  "FUEL_SCOOP_ACTIVE_FILLING_CARGO": {
+    "description": "Shown once when the fuel scoop starts filling the cargo hold",
+    "message": "Fuel scoop active. Filling cargo hold."
+  },
   "FUEL_SCOOP_ACTIVE_N_TONNES_H_COLLECTED": {
-    "description": "",
+    "description": "Shown each time a whole tonne of scooped hydrogen is added to cargo",
     "message": "Fuel scoop active. You now have %quantity tonnes of hydrogen."
+  },
+  "FUEL_SCOOP_DEACTIVATED": {
+    "description": "Shown when the ship leaves fuel-scoop range",
+    "message": "Fuel scoop deactivated."
   },
   "GALACTIC_VIEW": {
     "description": "view galactic map",
