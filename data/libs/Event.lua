@@ -691,14 +691,18 @@ end
 -- Triggered when a ship has stayed in the atmosphere of a star or gas giant
 -- and a unit of fuel should be scooped into the players' cargo hold.
 --
--- > local onShipScoopFuel = function (ship, body) ... end
+-- > local onShipScoopFuel = function (ship, phase, amount) ... end
 -- > Event.Register("onShipScoopFuel", onShipScoopFuel)
 --
 -- Parameters:
 --
 --   ship - the <Ship> which just scooped fuel
 --
---   body - the <SystemBody> the fuel was scooped from
+--   phase - "tank" or "cargo" when scooping engages that destination,
+--           "stop" when leaving scoop range
+--           "collected" when cargo hold received hydrogen
+--
+--   amount - tonnes added to cargo when phase is "collected"
 --
 
 --
