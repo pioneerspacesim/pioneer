@@ -1001,14 +1001,21 @@ static void hitCallback(CollisionContact *c)
 		b2->SetAngVelocity(angVel2 - hitPos2.Cross(force) * invAngInert2);
 	} else {
 		// one body is static
+		//
+		// Orbital stations are not DynamicBodies, but they have spin. So we treat
+		// them as kinematic and collide using that motion instead of zero.
+
 		vector3d hitNormal;
 		DynamicBody *mover;
+		Body *other;
 
 		if (po1_isDynBody) {
 			mover = static_cast<DynamicBody *>(po1);
+			other = po2;
 			hitNormal = c->normal;
 		} else {
 			mover = static_cast<DynamicBody *>(po2);
+			other = po1;
 			hitNormal = -c->normal;
 		}
 
@@ -1021,7 +1028,11 @@ static void hitCallback(CollisionContact *c)
 		const double invMass1 = 1.0 / mover->GetMass();
 		const vector3d hitPos1 = c->pos - mover->GetPosition();
 		const vector3d hitVel1 = linVel1 + angVel1.Cross(hitPos1);
-		const double relVel = hitVel1.Dot(hitNormal);
+
+		const vector3d hitPos2 = c->pos - other->GetPosition();
+		const vector3d hitVel2 = other->GetVelocity() + other->GetAngVelocity().Cross(hitPos2);
+
+		const double relVel = (hitVel1 - hitVel2).Dot(hitNormal);
 		// moving away so no collision
 		if (relVel > 0.0) return;
 		if (!OnCollision(po1, po2, c, -relVel)) return;
@@ -1060,12 +1071,30 @@ static void hitCallback(CollisionContact *c)
 
 		mover->SetPosition(mover->GetPosition() + correction);
 
+		vector3d final_vel = linVel1 + force * invMass1;
+		vector3d final_ang = angVel1 + hitPos1.Cross(force) * invAngInert;
+
+		// Damp relative to the kinematic body's motion at the ship's position,
+		// which is the tangential velocity due to rotation for a spinning station.
+		// For non-spinning statics this is the same as damping toward zero.
+		const vector3d coRot = other->GetVelocity() + other->GetAngVelocity().Cross(mover->GetPosition() - other->GetPosition());
+		const vector3d otherAng = other->GetAngVelocity();
 		const float reduction = std::max(1 - coeff_slide * c->timestep, 0.0);
-		vector3d final_vel = linVel1 * reduction + force * invMass1;
-		if (final_vel.LengthSqr() < 0.1) final_vel = vector3d(0.0);
+
+		vector3d relLin = final_vel - coRot;
+		if (relLin.LengthSqr() < 0.1)
+			final_vel = coRot;
+		else
+			final_vel = coRot + relLin * reduction;
+
+		vector3d relAng = final_ang - otherAng;
+		if (relAng.LengthSqr() < 0.1)
+			final_ang = otherAng;
+		else
+			final_ang = otherAng + relAng * reduction;
 
 		mover->SetVelocity(final_vel);
-		mover->SetAngVelocity(angVel1 + hitPos1.Cross(force) * invAngInert);
+		mover->SetAngVelocity(final_ang);
 	}
 }
 
