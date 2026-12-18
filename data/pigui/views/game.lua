@@ -156,17 +156,17 @@ local function displayOnScreenObjects()
 					end
 				else
 					-- clicked on group, show popup
-					ui.openPopup("navtarget" .. mainBody:GetLabel())
+					ui.openPopup("navtarget" .. tostring(mainBody))
 				end
 			end
 		end
 		-- popup content
-		ui.popup("navtarget" .. mainBody:GetLabel(), {"NoMove"}, function()
+		ui.popup("navtarget" .. tostring(mainBody), {"NoMove"}, function()
 			for _,b in pairs(group.bodies) do
 				ui.icon(getBodyIcon(b, true), small_iconsize, colors.frame)
 				ui.sameLine()
 				ui.alignTextToLineHeight(small_iconsize.y)
-				if ui.selectable(b:GetLabel(), b == navTarget, {}) then
+				if ui.selectable(b:GetLabel() .. "##" .. tostring(b), b == navTarget, {}) then
 					if b:IsShip() then
 						player:SetCombatTarget(b)
 					else
