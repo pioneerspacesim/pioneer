@@ -29,12 +29,12 @@ struct CollisionContact {
 	{}
 
 	// ctor for collision with terrain
-	CollisionContact(const vector3d &position, const vector3d &normal, double deep, double dt, void *u1, void *u2) :
+	CollisionContact(const vector3d &position, const vector3d &normal, double deep, void *u1, void *u2) :
 		pos(position),
 		normal(normal),
 		depth(deep),
 		distance(0),
-		timestep(dt),
+		timestep(0),
 		triIdx(-1),
 		geomFlag(0),
 		userData1(u1),
