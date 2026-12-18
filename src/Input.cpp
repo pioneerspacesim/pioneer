@@ -365,6 +365,16 @@ void ClearInputFrameState(InputFrame *frame)
 	}
 }
 
+void Manager::EnableBindings(bool enabled)
+{
+	// Drop any currently latched chords when bindings are toggled off 
+	if (m_enableBindings && !enabled) {
+		for (auto *frame : m_inputFrames)
+			ClearInputFrameState(frame);
+	}
+	m_enableBindings = enabled;
+}
+
 bool Manager::HasInputFrame(InputFrame *frame)
 {
 	return std::count(m_inputFrames.begin(), m_inputFrames.end(), frame) > 0;
