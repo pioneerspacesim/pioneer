@@ -959,6 +959,8 @@ static void hitCallback(CollisionContact *c)
 	// collision response
 	assert(po1_isDynBody || po2_isDynBody);
 
+	c->timestep = Pi::game->GetTimeStep();
+
 	// Bounce factor
 	const double coeff_rest = 0.35;
 	// Allow stop due to friction
@@ -1019,17 +1021,17 @@ static void hitCallback(CollisionContact *c)
 		const double invMass1 = 1.0 / mover->GetMass();
 		const vector3d hitPos1 = c->pos - mover->GetPosition();
 		const vector3d hitVel1 = linVel1 + angVel1.Cross(hitPos1);
-		const double relVel = hitVel1.Dot(c->normal);
+		const double relVel = hitVel1.Dot(hitNormal);
 		// moving away so no collision
 		if (relVel > 0.0) return;
 		if (!OnCollision(po1, po2, c, -relVel)) return;
 		const double invAngInert = 1.0 / mover->GetAngularInertia();
 		const double numerator = -(1.0 + coeff_rest) * relVel;
 		const double term1 = invMass1;
-		const double term3 = c->normal.Dot((hitPos1.Cross(c->normal) * invAngInert).Cross(hitPos1));
+		const double term3 = hitNormal.Dot((hitPos1.Cross(hitNormal) * invAngInert).Cross(hitPos1));
 
 		const double j = numerator / (term1 + term3);
-		const vector3d force = j * c->normal;
+		const vector3d force = j * hitNormal;
 
 		/*
 		   "Linear projection reduces the penetration of two
@@ -1054,7 +1056,7 @@ static void hitCallback(CollisionContact *c)
 		*/
 		const float threshold = 0.005;
 
-		vector3d correction = std::min(std::max(c->depth - threshold, 0.0) * c->timestep, c->depth + threshold) * c->normal;
+		vector3d correction = std::min(std::max(c->depth - threshold, 0.0) * c->timestep, c->depth + threshold) * hitNormal;
 
 		mover->SetPosition(mover->GetPosition() + correction);
 
@@ -1068,7 +1070,7 @@ static void hitCallback(CollisionContact *c)
 }
 
 // temporary one-point version
-static void CollideWithTerrain(Body *body, float timeStep)
+static void CollideWithTerrain(Body *body)
 {
 	PROFILE_SCOPED()
 	if (!body->IsType(ObjectType::DYNAMICBODY))
@@ -1093,7 +1095,7 @@ static void CollideWithTerrain(Body *body, float timeStep)
 	if (altitude >= terrHeight)
 		return;
 
-	CollisionContact c(body->GetPosition(), body->GetPosition().Normalized(), terrHeight - altitude, timeStep, static_cast<void *>(body), static_cast<void *>(f->GetBody()));
+	CollisionContact c(body->GetPosition(), body->GetPosition().Normalized(), terrHeight - altitude, static_cast<void *>(body), static_cast<void *>(f->GetBody()));
 	hitCallback(&c);
 }
 
@@ -1110,7 +1112,7 @@ void Space::TimeStep(float step)
 
 	for (size_t i = 0; i < m_bodies.size(); ++i) {
 		auto b = m_bodies[i];
-		CollideWithTerrain(b, step);
+		CollideWithTerrain(b);
 	}
 
 	// update frames of reference
