@@ -16,6 +16,7 @@
 #include <SDL_keycode.h>
 #include "SectorView.h"
 #include "Sensors.h"
+#include "ShipAIPath.h"
 #include "SpeedLines.h"
 #include "graphics/Graphics.h"
 #include "graphics/Material.h"
@@ -176,6 +177,8 @@ void WorldView::Draw3D()
 		for (auto it = Pi::player->GetSensors()->GetContacts().begin(); it != Pi::player->GetSensors()->GetContacts().end(); ++it)
 			it->trail->Render(m_renderer);
 	}
+
+	AIPathRenderDebugRays(m_renderer, m_cameraContext->GetTempFrame());
 
 	m_cameraContext->EndFrame();
 

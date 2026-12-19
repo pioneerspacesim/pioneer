@@ -9,6 +9,8 @@
 #include "Pi.h"
 #include "Planet.h"
 #include "Ship.h"
+#include "ShipAINavigateStation.h"
+#include "ShipAIPath.h"
 #include "Space.h"
 #include "SpaceStation.h"
 #include "perlin.h"
@@ -400,6 +402,17 @@ bool AICmdKill::TimeStepUpdate()
 	}
 
 	if (!m_target || m_target->IsDead()) return true;
+
+	// If we're inside a station, go outside rather than trying to fight inside.
+	Body *frameBody = Frame::GetFrame(m_dBody->GetFrame())->GetBody();
+	if (frameBody && frameBody->IsType(ObjectType::SPACESTATION) &&
+		AIStationNavigateInterior(m_dBody, m_prop, static_cast<SpaceStation *>(frameBody), m_stationNavigate)) {
+		if (m_child) {
+			m_child.reset();
+		}
+		m_guns->SetAllGroupsFiring(false);
+		return false;
+	}
 
 	const vector3d targpos = m_target->GetPositionRelTo(m_dBody);
 	double dist = targpos.LengthSqr();
@@ -1124,6 +1137,16 @@ bool AICmdFlyTo::TimeStepUpdate()
 	// TODO: collision needs to be processed according to vdiff, not reldir?
 
 	Body *body = Frame::GetFrame(m_frameId)->GetBody();
+	// Inside an orbital station - try to fly out the nearest exit.
+	if (body && body->IsType(ObjectType::SPACESTATION) &&
+		AIStationNavigateInterior(m_dBody, m_prop, static_cast<SpaceStation *>(body), m_stationNavigate)) {
+		if (m_child) {
+			m_child.reset();
+		}
+		m_state = -10;
+		return false;
+	}
+
 	double erad = MaxEffectRad(body, m_prop);
 	Frame *targframe = Frame::GetFrame(targframeId);
 	if ((m_target && body != m_target) || (targframe && (!m_tangent || body != targframe->GetBody()))) {
@@ -1403,6 +1426,9 @@ bool AICmdDock::TimeStepUpdate()
 			ship->AIMessage(Ship::AIERROR_REFUSED_PERM);
 			return true;
 		}
+		// Fresh clearance (including after an abort) should restart from APPROACH1.
+		m_state = eDockGetDataStart;
+		m_child.reset();
 	}
 
 	// state 0,2: Get docking data
@@ -1466,6 +1492,23 @@ bool AICmdDock::TimeStepUpdate()
 	}
 	if (af < 0.01) {
 		af = m_prop->AIFaceUpdir(trot * m_dockupdir, av) - ang;
+	}
+
+	// Stop and wait if something is in a ship-sized tube between the ship and the pad
+	vector3d tubeRel = relpos;
+	if (m_state == eDockFlyToEnd) {
+		SpaceStationType::positionOrient_t padwp;
+		if (m_target->GetStationType()->GetShipApproachWaypoints(port, DockStage::APPROACH2, padwp)) {
+			const vector3d padPos = m_target->GetOrient() * padwp.pos + m_target->GetPosition();
+			tubeRel = GetPosInFrame(m_dBody->GetFrame(), m_target->GetFrame(), padPos) - m_dBody->GetPosition();
+		}
+	}
+	const double tubeDist = tubeRel.Length();
+	if (tubeDist > 1.0 &&
+		!IsTubeClearOfObstacles(Frame::GetFrame(m_dBody->GetFrame())->GetCollisionSpace(), m_dBody->GetPosition(),
+			tubeRel.NormalizedSafe(), tubeDist, ship->GetPhysRadius(), ship->GetGeom(), m_dBody->GetFrame())) {
+		m_prop->AIChangeVelDir((-relvel) * m_dBody->GetOrient());
+		return false;
 	}
 
 	m_prop->AIChangeVelDir(vdiff * m_dBody->GetOrient());
