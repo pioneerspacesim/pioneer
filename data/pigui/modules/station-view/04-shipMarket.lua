@@ -190,6 +190,13 @@ local function buyShip (mkt, sos)
 		return
 	end
 
+	-- New hull must fit the current bay or another free bay at this station
+	if not station:CanAccommodateShipType(player, def.id) then
+		mkt.popup.msg = l.SHIP_TOO_BIG_FOR_STATION
+		mkt.popup:open()
+		return
+	end
+
 	PlayerState.AddMoney(-cost)
 
 	station:ReplaceShipOnSale(sos, {

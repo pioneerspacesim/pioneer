@@ -1940,6 +1940,13 @@ void Ship::SetShipType(const ShipType::Id &shipId)
 	m_skin.SetDecal(m_type->manufacturer);
 	m_skin.Apply(GetModel());
 	Init();
+
+	// Docked hull height/size change must be applied immediately so that newly
+	// bought large ships aren't using a previous smaller ship's height offset
+	// and getting stuck in the floor.
+	if (m_dockedWith)
+		m_dockedWith->UpdateDockedShip(this);
+
 	onFlavourChanged.emit();
 	if (IsType(ObjectType::PLAYER))
 		Pi::game->GetWorldView()->shipView->GetCameraController()->Reset();
