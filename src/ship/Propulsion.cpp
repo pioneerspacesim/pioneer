@@ -441,7 +441,6 @@ double Propulsion::AIFaceUpdir(const vector3d &updir, double av)
 	if (m_aiSequentialThrusters) {
 		if (m_aiPitchActive || m_aiYawActive) {
 			m_aiRollActive = false;
-			m_angThrusters.z = 0.0;
 			return ang;
 		}
 		m_aiRollActive = ang > AI_MAJOR_TURN_ANGLE;
@@ -491,8 +490,7 @@ double Propulsion::AIFaceDirection(const vector3d &dir, double av)
 	}
 
 	if (m_aiSequentialThrusters) {
-		// We're doing pitch and yaw, so zero out the rollLevel unless the player is explicitly setting it
-		const double rollLevel = (m_dBody->IsType(ObjectType::PLAYER) ? diff.z : 0.0);
+		// Finish a major turn on one axis before starting the other, but always damp spin on inactive axes.
 		double pitchAng = 0.0;
 		double yawAng = 0.0;
 		if (head.z > -0.99999999) {
@@ -504,13 +502,15 @@ double Propulsion::AIFaceDirection(const vector3d &dir, double av)
 		m_aiPitchActive = majorPitchTurn;
 		m_aiYawActive = majorYawTurn;
 		m_aiRollActive = false;
+		vector3d thrust = diff;	// Start with desired thrust amounts, then damp the axes we don't want yet
+		const vector3d dampen = is_zero_exact(frameAccel) ? vector3d(0.0) : (-cav / frameAccel);
 
 		if (majorPitchTurn)
-			SetAngThrusterState(vector3d(diff.x, 0.0, rollLevel));
+			thrust.y = dampen.y; // pitch turn first, damp yaw spin
 		else if (majorYawTurn)
-			SetAngThrusterState(vector3d(0.0, diff.y, rollLevel));
-		else
-			SetAngThrusterState(diff);
+			thrust.x = dampen.x; // yaw turn, damp pitch spin
+
+		SetAngThrusterState(thrust);
 
 		return ang;
 	}
