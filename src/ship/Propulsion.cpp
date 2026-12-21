@@ -12,6 +12,8 @@
 
 // #include "lua/LuaBodyComponent.h"
 
+#include "profiler/Profiler.h"
+
 REGISTER_COMPONENT_TYPE(Propulsion) {
 	BodyComponentDB::RegisterComponent<Propulsion>("Propulsion");
 	// Commented out as serialization is still handled in Ship
@@ -262,6 +264,7 @@ double Propulsion::GetSpeedReachedWithFuel() const
 
 void Propulsion::Render(Graphics::Renderer *r, const Camera *camera, const vector3d &viewCoords, const matrix4x4d &viewTransform)
 {
+	PROFILE_SCOPED()
 	/* TODO: allow Propulsion to know SceneGraph::Thruster and
 	 * to work directly with it (this could lead to movable
 	 * thruster and so on)... this code is :-/

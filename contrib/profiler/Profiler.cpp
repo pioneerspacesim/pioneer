@@ -3,7 +3,7 @@
 #define __PROFILER_WITH_ZONES__
 
 #define css_outline_color "#848484"
-#define css_thread_style "background-color:#EEEEEE;margin-top:8px;"
+#define css_thread_style "background-color:#3B3B3B;margin-top:8px;"
 #define css_title_row "<tr class=\"header\"><td class=\"left\">Function</td><td>Calls</td><td>MCycles</td><td>Avg</td><td>Self MCycles</td><td class=\"right\">Self Avg</td></tr>\n"
 #define css_totals_row "<tr class=\"header\"><td class=\"left\">Function</td><td>Calls</td><td>Self MCycles</td><td class=\"right\">Self Avg</td></tr>\n"
 
@@ -1266,10 +1266,10 @@ namespace Profiler {
 	struct HTMLDumper {
 		void Init(const char *dir) {
 			Caller::mColors.clear();
-			Caller::mColors.push( ColorF( 255.0f/255.0f, 255.0f/255.0f, 255.0f/255.0f ), 0.00f );
-			//Caller::mColors.push( ColorF( 255.0f/255.0f, 212.0f/255.0f, 129.0f/255.0f ), 0.50f );
-			Caller::mColors.push( ColorF( 255.0f/255.0f,  203.0f/255.0f,  203.0f/255.0f ), 0.20f );
-			Caller::mColors.push( ColorF( 255.0f/255.0f,  128.0f/255.0f,  128.0f/255.0f ), 1.00f );
+			Caller::mColors.push( ColorF(  99.0f/255.0f,  99.0f/255.0f,  99.0f/255.0f ), 0.00f );
+			Caller::mColors.push( ColorF( 192.0f/255.0f, 115.0f/255.0f, 115.0f/255.0f ), 0.20f );
+			Caller::mColors.push( ColorF( 232.0f/255.0f, 122.0f/255.0f, 122.0f/255.0f ), 0.50f );
+			Caller::mColors.push( ColorF( 255.0f/255.0f, 128.0f/255.0f, 128.0f/255.0f ), 1.00f );
 
 			time_t now;
 			time( &now );
@@ -1290,16 +1290,16 @@ namespace Profiler {
 				"		table.tree td {padding: 0px; margin: 0px;}\n"
 				"		table.tree td div.img {width: 16px; height: 16px;}\n"
 				"		tr {padding: 0px;margin: 0px;}\n"
-				"		tr.h:hover {background-color: #EEEEEE; color:blue;}\n"
+				"		tr.h:hover {background-color: #3B3B3B; color:lightskyblue;}\n"
 				"		tr.header {background-image: url(data:image/gif;base64,R0lGODlhAQAXAJEAAP///+3t7bm5uZeXlywAAAAAAQAXAAACB4SPEMsdUwAAOw==); background-position: left bottom; background-repeat: repeat-x; height: 24px;}\n"
 				"		tr.header td { padding-left: 8px; padding-right:8px; border-right:1px solid " css_outline_color "; border-top:1px solid " css_outline_color "; }\n"
 				"		tr.header td.left { border-left:1px solid " css_outline_color "; }\n"
 				"		tr.header td.right { border-right:1px solid " css_outline_color "; }\n"
 				"		tr.spacer {height: 24px;}\n"
-				"		td {padding: 0px;padding-left:3px;padding-right:3px;margin: 0px;}\n"
+				"		td {background-color: #3b3b3b; padding: 0px;padding-left:3px;padding-right:3px;margin: 0px; }\n"
 				"		td.text {text-align: left;}\n"
 				"		td.number {text-align: right;}\n"
-				"		div.overall { background-color: #F0F0F0; width: 98%; color: #A31212; font-size: 16px; padding: 5px; padding-left: 20px; margin-bottom: 15px; }\n"
+				"		div.overall { background-color: #3B3B3B; width: 98%; color: #C32222; font-size: 16px; padding: 5px; padding-left: 20px; margin-bottom: 15px; }\n"
 				"		div.thread { margin-bottom: 15px; }\n"
 				"		div.overall td.title { padding-left: 10px; font-weight: bold; }\n"
 				"		div.img.empty { background-image: url(data:image/gif;base64,R0lGODlhEAASAJEAANbn7////////wAAACH5BAEAAAIALAAAAAAQABIAAAIhlC+Ay8oS2pturmoPzomjnQHiOD6gdVKethqp2XbtKz0FADs=); }\n"
@@ -1310,7 +1310,7 @@ namespace Profiler {
 				"		div.img.vertical { background-image: url(data:image/gif;base64,R0lGODlhEAASAIAAANbn7////yH5BAEAAAEALAAAAAAQABIAAAIdjB+Ay8qf4HMS0Wou1pVLD4ETZpGH2JiZGqnoAhYAOw==); }\n"
 				"	</style>\n"
 				"</head>\n"
-				"<body>\n\n",
+				"<body style=\"background-color:#2b2b2b;color:#C9C9C9\">\n\n",
 				f
 			);
 		}

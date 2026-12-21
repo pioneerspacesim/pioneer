@@ -355,6 +355,7 @@ void GeoSphere::CalculateMaxPatchDepth()
 
 void GeoSphere::Update()
 {
+	PROFILE_SCOPED()
 	switch (m_initStage) {
 	case eBuildFirstPatches:
 		BuildFirstPatches();
@@ -394,6 +395,7 @@ void GeoSphere::AddQuadSplitRequest(double dist, SQuadSplitRequest *pReq, GeoPat
 
 void GeoSphere::ProcessQuadSplitRequests()
 {
+	PROFILE_SCOPED()
 	std::sort(mQuadSplitRequests.begin(), mQuadSplitRequests.end(), [](TDistanceRequest &a, TDistanceRequest &b) { return a.mDistance < b.mDistance; });
 
 	for (auto iter : mQuadSplitRequests) {

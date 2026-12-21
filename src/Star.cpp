@@ -13,6 +13,8 @@
 #include "graphics/VertexArray.h"
 #include "graphics/VertexBuffer.h"
 
+#include "profiler/Profiler.h"
+
 Star::Star(SystemBody *sbody) :
 	TerrainBody(sbody)
 {
@@ -72,6 +74,7 @@ void Star::BuildHaloBuffer(Graphics::Renderer *renderer, double rad)
 
 void Star::Render(Graphics::Renderer *renderer, const Camera *camera, const vector3d &viewCoords, const matrix4x4d &viewTransform)
 {
+	PROFILE_SCOPED()
 	double rad = GetClipRadius();
 	vector3d fpos = viewCoords;
 	double len = fpos.Length();
