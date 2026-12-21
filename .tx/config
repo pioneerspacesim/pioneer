@@ -106,9 +106,19 @@ file_filter = data/lang/module-goodstrader/<lang>.json
 source_file = data/lang/module-goodstrader/en.json
 source_lang = en
 
+[o:pioneer:p:pioneer:r:module-newsevent]
+file_filter = data/lang/module-newsevent/<lang>.json
+source_file = data/lang/module-newsevent/en.json
+source_lang = en
+
 [o:pioneer:p:pioneer:r:module-newseventcommodity]
 file_filter = data/lang/module-newseventcommodity/<lang>.json
 source_file = data/lang/module-newseventcommodity/en.json
+source_lang = en
+
+[o:pioneer:p:pioneer:r:module-newsobituary]
+file_filter = data/lang/module-newsobituary/<lang>.json
+source_file = data/lang/module-newsobituary/en.json
 source_lang = en
 
 [o:pioneer:p:pioneer:r:module-policepatrol]
