@@ -812,6 +812,7 @@ static const double SQRMAXCITYDIST = 1e5 * 1e5;
 
 void SpaceStation::Render(Graphics::Renderer *r, const Camera *camera, const vector3d &viewCoords, const matrix4x4d &viewTransform)
 {
+	PROFILE_SCOPED()
 	Body *b = Frame::GetFrame(GetFrame())->GetBody();
 	assert(b);
 
