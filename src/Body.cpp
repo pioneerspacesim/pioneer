@@ -3,6 +3,7 @@
 
 #include "Body.h"
 
+#include "Beam.h"
 #include "BodyComponent.h"
 #include "CargoBody.h"
 #include "Frame.h"
@@ -127,6 +128,7 @@ void Body::ToJson(Json &jsonObj, Space *space)
 	case ObjectType::MISSILE:
 	case ObjectType::CARGOBODY:
 	case ObjectType::PROJECTILE:
+	case ObjectType::BEAM:
 	case ObjectType::HYPERSPACECLOUD:
 		SaveToJson(jsonObj, space);
 		break;
@@ -174,6 +176,9 @@ Body *Body::FromJson(const Json &jsonObj, Space *space)
 		break;
 	case ObjectType::PROJECTILE:
 		body = new Projectile(jsonObj, space);
+		break;
+	case ObjectType::BEAM:
+		body = new Beam(jsonObj, space);
 		break;
 	case ObjectType::CARGOBODY:
 		body = new CargoBody(jsonObj, space);

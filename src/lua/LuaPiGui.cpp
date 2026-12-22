@@ -2522,6 +2522,10 @@ bool PiGui::first_body_is_more_important_than(Body *body, Body *other)
 		result = true;
 	else if (b == ObjectType::PROJECTILE)
 		result = false;
+	else if (a == ObjectType::BEAM)
+		result = true;
+	else if (b == ObjectType::BEAM)
+		result = false;
 	else
 		Error("don't know how to compare %i and %i\n", int(a), int(b));
 
@@ -2569,6 +2573,7 @@ static int l_pigui_get_projected_bodies_grouped(lua_State *l)
 	for (Body *body : Pi::game->GetSpace()->GetBodies()) {
 		if (body == Pi::game->GetPlayer()) continue;
 		if (body->GetType() == ObjectType::PROJECTILE) continue;
+		if (body->GetType() == ObjectType::BEAM) continue;
 		if ((body->GetType() == ObjectType::SHIP || body->GetType() == ObjectType::CARGOBODY || body->GetType() == ObjectType::HYPERSPACECLOUD) &&
 			body->GetPositionRelTo(Pi::player).Length() > ship_max_distance) continue;
 		const PiGui::TScreenSpace res = lua_world_space_to_screen_space(body); // defined in LuaPiGui.cpp
@@ -2674,6 +2679,7 @@ static int l_pigui_get_projected_bodies(lua_State *l)
 	for (Body *body : Pi::game->GetSpace()->GetBodies()) {
 		if (body == Pi::game->GetPlayer()) continue;
 		if (body->GetType() == ObjectType::PROJECTILE) continue;
+		if (body->GetType() == ObjectType::BEAM) continue;
 		const PiGui::TScreenSpace res = lua_world_space_to_screen_space(body); // defined in LuaPiGui.cpp
 		if (!res._onScreen) continue;
 		filtered.emplace_back(res);
@@ -2706,6 +2712,7 @@ static int l_pigui_get_targets_nearby(lua_State *l)
 	for (Body *body : nearby) {
 		if (body == Pi::player) continue;
 		if (body->GetType() == ObjectType::PROJECTILE) continue;
+		if (body->GetType() == ObjectType::BEAM) continue;
 		filtered.push_back(body);
 	};
 
