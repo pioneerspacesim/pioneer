@@ -30,7 +30,6 @@ WorldView::~WorldView() {}
 
 namespace {
 	static const float HUD_CROSSHAIR_SIZE = 8.0f;
-	static const Color green(0, 255, 0, 204);
 	static const Color red(255, 0, 0, 128);
 } // namespace
 
@@ -293,7 +292,7 @@ void WorldView::UpdateProjectedObjects()
 		UpdateIndicator(m_combatTargetIndicator, targScreenPos);
 
 		// calculate firing solution and relative velocity along our z axis
-		int laser = -1;
+		size_t laser = 0xFFFFFFFFFFFFFFFF;
 		if (shipView->GetCamType() == ShipViewController::CAM_INTERNAL) {
 			switch (shipView->m_internalCameraController->GetMode()) {
 			case InternalCameraController::MODE_FRONT: laser = 0; break;
@@ -303,9 +302,7 @@ void WorldView::UpdateProjectedObjects()
 		}
 
 		GunManager *gunManager = Pi::player->GetComponent<GunManager>();
-		if (laser >= 0 && laser < gunManager->GetWeaponGroups().size()) {
-			const auto &group = gunManager->GetWeaponGroups()[laser];
-
+		if (laser != 0xFFFFFFFFFFFFFFFF && laser < gunManager->GetWeaponGroups().size()) {
 			if (gunManager->GetGroupTarget(laser)) {
 				UpdateIndicator(m_targetLeadIndicator, cam_rot * gunManager->GetGroupLeadPos(laser));
 				if ((m_targetLeadIndicator.side != INDICATOR_ONSCREEN) || (m_combatTargetIndicator.side != INDICATOR_ONSCREEN))
