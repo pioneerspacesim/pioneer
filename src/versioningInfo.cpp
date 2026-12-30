@@ -41,6 +41,7 @@ void OutputVersioningInfo()
 
 	// glewGetString returns unsigned, fmt uses signed
 	Output("GLEW dynamic version: %s\n", reinterpret_cast<const char *>(glewGetString(GLEW_VERSION)));
+	Output("Glew version: %d.%d.%d\n", GLEW_VERSION_MAJOR, GLEW_VERSION_MINOR, GLEW_VERSION_MICRO);
 	Output("--------------------\n");
 	Output("\n");
 }
