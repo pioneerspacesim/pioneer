@@ -3,6 +3,7 @@
 
 #include "GeoSphere.h"
 
+#include "core/Log.h"
 #include "GameConfig.h"
 #include "GeoPatch.h"
 #include "GeoPatchContext.h"
@@ -10,20 +11,17 @@
 #include "Pi.h"
 #include "RefCounted.h"
 #include "galaxy/AtmosphereParameters.h"
-#include "galaxy/StarSystem.h"
+#include "galaxy/SystemBody.h"
 #include "graphics/Drawables.h"
 #include "graphics/Frustum.h"
 #include "graphics/Graphics.h"
 #include "graphics/Material.h"
 #include "graphics/RenderState.h"
 #include "graphics/Renderer.h"
-#include "graphics/Texture.h"
 #include "graphics/TextureBuilder.h"
 #include "graphics/Types.h"
 #include "graphics/VertexArray.h"
-#include "perlin.h"
-#include "utils.h"
-#include "vcacheopt/vcacheopt.h"
+#include "profiler/Profiler.h"
 #include <algorithm>
 #include <deque>
 #include <utility>
@@ -476,7 +474,7 @@ void GeoSphere::Render(Graphics::Renderer *renderer, const matrix4x4d &modelView
 		}
 
 		// distance sort the patches
-		std::sort(m_visiblePatches.begin(), m_visiblePatches.end(), [&, campos](const std::pair<double, GeoPatch *> &a, const std::pair<double, GeoPatch *> &b) {
+		std::sort(m_visiblePatches.begin(), m_visiblePatches.end(), [](const std::pair<double, GeoPatch *> &a, const std::pair<double, GeoPatch *> &b) {
 			return (a.first) < (b.first);
 		});
 

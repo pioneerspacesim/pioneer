@@ -1,6 +1,8 @@
 // Copyright © 2008-2026 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
+#pragma once
+
 #ifndef _FRAME_H
 #define _FRAME_H
 
@@ -11,7 +13,6 @@
 #include "matrix3x3.h"
 #include "matrix4x4.h"
 #include "vector3.h"
-#include <list>
 #include <string>
 
 class Body;

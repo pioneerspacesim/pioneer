@@ -1,6 +1,8 @@
 // Copyright © 2008-2026 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
+#pragma once
+
 #ifndef ORBIT_H
 #define ORBIT_H
 
@@ -8,7 +10,6 @@
 #include "vector3.h"
 
 #include <cassert>
-#include <cmath>
 
 class Orbit {
 public:

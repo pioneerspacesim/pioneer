@@ -1,6 +1,8 @@
 // Copyright © 2008-2015 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
+#pragma once
+
 #ifndef _GASGIANTJOBS_H
 #define _GASGIANTJOBS_H
 
@@ -9,12 +11,9 @@
 #include "JobQueue.h"
 #include "graphics/Material.h"
 #include "graphics/VertexBuffer.h"
-#include "graphics/RenderState.h"
 #include "profiler/Profiler.h"
 #include "terrain/Terrain.h"
 #include "vector3.h"
-
-#include <deque>
 
 namespace Graphics {
 	class Renderer;

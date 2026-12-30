@@ -25,7 +25,6 @@
 #include <float.h>
 #include <array>
 #include <cmath>
-#include <sstream>
 
 using namespace Graphics;
 
@@ -100,7 +99,6 @@ public:
 		radius(radius),
 		path(path)
 	{
-		ImFont *font = host.starLabelFont;
 		// we want to shade more distant labels, and make the closer ones transparent
 		const float far = -0.001;
 		// at a given depth, we see a label with a nominal font size
@@ -249,7 +247,6 @@ public:
 		auto *&factionHomeFont = host.factionHomeFont;
 		auto *&factionNameFont = host.factionNameFont;
 		auto &fontName = host.fontName;
-		auto &fontSize = host.fontSize;
 		factionHomeFont = host.map.GetContext().pigui->GetFont(fontName);
 		if (!factionHomeFont) factionHomeFont = ImGui::GetFont();
 		factionNameFont = host.map.GetContext().pigui->GetFont(fontName);

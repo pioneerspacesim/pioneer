@@ -1,6 +1,8 @@
 // Copyright © 2008-2026 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
+#pragma once
+
 #ifndef _GEOSPHERE_H
 #define _GEOSPHERE_H
 
@@ -8,7 +10,9 @@
 
 #include "BaseSphere.h"
 #include "Camera.h"
+#ifndef NDEBUG
 #include "core/Log.h"
+#endif //NDEBUG
 #include "vector3.h"
 
 #include <deque>
