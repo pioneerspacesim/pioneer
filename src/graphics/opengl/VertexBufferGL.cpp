@@ -12,6 +12,7 @@
 #include "profiler/Profiler.h"
 
 #include <algorithm>
+#include <map>
 
 namespace Graphics {
 	namespace OGL {
@@ -385,7 +386,7 @@ namespace Graphics {
 			m_vao = BuildVAOFromDesc(fmt);
 			glBindVertexArray(m_vao);
 
-			glBindVertexBuffer(0, m_vtxBuffer->GetBuffer(), 0, fmt.bindings[0].stride);
+			BindVertexBuffer(m_vao, 0, m_vtxBuffer->GetBuffer(), 0, fmt.bindings[0].stride);
 			if (m_idxBuffer)
 				glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_idxBuffer->GetBuffer());
 
@@ -407,12 +408,60 @@ namespace Graphics {
 			glBindVertexArray(0);
 		}
 
+		static bool HasVertexAttribBinding()
+		{
+			static const bool has = glewIsSupported("GL_ARB_vertex_attrib_binding");
+			return has;
+		}
+
+		// BuildVAOFromDesc overwrites the entry when GL reuses a VAO name, so nothing erases entries
+		static std::map<GLuint, VertexFormatDesc> s_emulatedVAOs;
+
+		void BindVertexBuffer(GLuint vao, GLuint binding, GLuint buffer, GLintptr offset, GLsizei stride)
+		{
+			if (HasVertexAttribBinding()) {
+				glBindVertexBuffer(binding, buffer, offset, stride);
+				return;
+			}
+
+			const VertexFormatDesc &desc = s_emulatedVAOs.at(vao);
+			glBindBuffer(GL_ARRAY_BUFFER, buffer);
+			for (size_t i = 0; i < MAX_ATTRIBS && desc.attribs[i].format; i++) {
+				const VertexAttribDesc &attr = desc.attribs[i];
+				if (attr.binding != binding)
+					continue;
+
+				for (size_t l = 0; l < get_num_locations(attr.format); l++) {
+					const GLintptr attrOffset = offset + attr.offset + get_component_size(attr.format) * l;
+					glVertexAttribPointer(attr.location + l, get_num_components(attr.format), get_component_type(attr.format),
+						is_attr_normalized(attr.format), stride, reinterpret_cast<const void *>(attrOffset));
+				}
+			}
+		}
+
 		GLuint BuildVAOFromDesc(const Graphics::VertexFormatDesc desc)
 		{
 			GLuint vao = 0;
 			// Create the VAOs
 			glGenVertexArrays(1, &vao);
 			glBindVertexArray(vao);
+
+			if (!HasVertexAttribBinding()) {
+				// BindVertexBuffer sets the attrib pointers
+				for (size_t i = 0; i < MAX_ATTRIBS && desc.attribs[i].format; i++) {
+					const VertexAttribDesc &attr = desc.attribs[i];
+					const GLuint divisor = desc.bindings[attr.binding].rate == ATTRIB_RATE_INSTANCE ? 1 : 0;
+					for (size_t l = 0; l < get_num_locations(attr.format); l++) {
+						glEnableVertexAttribArray(attr.location + l);
+						glVertexAttribDivisor(attr.location + l, divisor);
+					}
+				}
+				s_emulatedVAOs[vao] = desc;
+
+				CHECKERRORS();
+				glBindVertexArray(0);
+				return vao;
+			}
 
 			// Setup VertexArrayObject pointers (vertex input descriptor state)
 			// FORMAT_NONE is the implicit null-terminator in the attribs list

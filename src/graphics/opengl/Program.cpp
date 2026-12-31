@@ -21,7 +21,12 @@ namespace Graphics {
 		// #version 140 for OpenGL3.1
 		// #version 150 for OpenGL3.2
 		// #version 330 for OpenGL3.3
+#ifdef __APPLE__
+		// Apple's compiler rejects inverse() under #version 140
+		static const char *s_glslVersion = "#version 150\n";
+#else
 		static const char *s_glslVersion = "#version 140\n";
+#endif
 
 		// Check and warn about compile & link errors
 		static bool check_glsl_errors(const char *filename, GLuint obj)
@@ -78,6 +83,30 @@ namespace Graphics {
 			return true;
 		}
 
+		static bool EmulateClipControl()
+		{
+			static const bool emulate = !glewIsSupported("GL_ARB_clip_control") && !glewIsSupported("GL_NV_depth_buffer_float");
+			return emulate;
+		}
+
+		// Without glClipControl, GL stores depth as (z_ndc + 1) / 2 and loses the float precision reverse-Z needs.
+		// The shaders write z_ndc themselves: clip-space z times gl_FragCoord.w (1 / clip-space w).
+		static void RewriteForClipControlEmulation(GLenum type, std::string &code)
+		{
+			// "\nvoid main" skips the commented-out main in noise.glsl
+			if (code.find("gl_FragDepth") != std::string::npos || code.find("\nvoid main") == std::string::npos)
+				return;
+
+			const bool vertex = type == GL_VERTEX_SHADER;
+			if (!vertex) {
+				for (size_t p = code.find("gl_FragCoord.z"); p != std::string::npos; p = code.find("gl_FragCoord.z", p))
+					code.replace(p, 14, "(v_piClipZ * gl_FragCoord.w)");
+			}
+			code.replace(code.find("\nvoid main"), 10, vertex ? "\nout float v_piClipZ;\nvoid pi_main" : "\nin float v_piClipZ;\nvoid pi_main");
+			code += vertex ? "\nvoid main(void) { pi_main(); v_piClipZ = gl_Position.z; }\n" :
+							 "\nvoid main(void) { pi_main(); gl_FragDepth = v_piClipZ * gl_FragCoord.w; }\n";
+		}
+
 		// ShaderProgram is a helper class to wrap fragment/vertex shader
 		// creation. The hierarchy is conceptually:
 		//   Shader ->
@@ -124,6 +153,9 @@ namespace Graphics {
 						Error("Could not load shader #include %s for shader %s\n", incPathBuffer.c_str(), filename.c_str());
 					}
 				}
+				if (EmulateClipControl())
+					RewriteForClipControlEmulation(type, strCode);
+
 				// Store the modified text with the included files (if any)
 				const StringRange code(strCode.c_str(), strCode.size());
 

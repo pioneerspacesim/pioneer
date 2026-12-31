@@ -23,6 +23,9 @@ inline void pi_lua_generic_push(lua_State *l, int32_t value) { lua_pushinteger(l
 inline void pi_lua_generic_push(lua_State *l, int64_t value) { lua_pushinteger(l, value); }
 inline void pi_lua_generic_push(lua_State *l, uint32_t value) { lua_pushinteger(l, value); }
 inline void pi_lua_generic_push(lua_State *l, uint64_t value) { lua_pushinteger(l, value); }
+// On macOS size_t is unsigned long, a separate type from uint64_t (unsigned long long)
+template <typename T, std::enable_if_t<std::is_integral_v<T> && sizeof(T) == 8, int> = 0>
+inline void pi_lua_generic_push(lua_State *l, T value) { lua_pushinteger(l, value); }
 inline void pi_lua_generic_push(lua_State *l, double value) { lua_pushnumber(l, value); }
 inline void pi_lua_generic_push(lua_State *l, const char *value) { lua_pushstring(l, value); }
 inline void pi_lua_generic_push(lua_State *l, const std::string &value)

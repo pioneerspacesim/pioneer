@@ -350,7 +350,7 @@ void CommandList::ExecuteDrawBuffersCmd(const DrawBuffersCmd &cmd)
 
 	// Bind all vertex buffers with specified offsets
 	for (size_t idx = 0; idx < vtxBuffers.size(); idx++) {
-		glBindVertexBuffer(idx, vtxBuffers[idx]->GetBuffer(), offsets[idx], vtxBuffers[idx]->GetStride());
+		BindVertexBuffer(cmd.vertexState, idx, vtxBuffers[idx]->GetBuffer(), offsets[idx], vtxBuffers[idx]->GetStride());
 	}
 
 	if (idxBuffer) {

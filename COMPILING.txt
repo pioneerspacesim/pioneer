@@ -7,7 +7,7 @@ Table of Contents
   1.3 Windows - CMake and MSYS2 (and MinGW-w64)
   1.4 Windows - CMake and MSVC
   1.5 OS X - Homebrew
-  1.6 OS X - CMake and XCode
+  1.6 OS X - CMake and Homebrew libraries
 2 pioneer-thirdparty
   2.1 Linux - Autotools
   2.2 Windows - MSVC
@@ -31,7 +31,7 @@ Pioneer is known to build on the following platforms and build systems:
 Linux: CMake with GCC 9+ or Clang 7+
 Windows: Microsoft Visual C++ 2019 (Community or Pro)
          CMake with MSYS2 (and MinGW-w64)
-OS X: XCode 4 or Homebrew or CMake
+OS X: Homebrew or CMake with Apple Clang
 
 There is an additional repository called pioneer-thirdparty that contains
 various files that may assist with building. This is intended for Windows
@@ -192,22 +192,25 @@ questions are welcome anytime.
      brew install --HEAD pioneer
 
 
-1.6 OS X - CMake and XCode
---------------------------
+1.6 OS X - CMake and Homebrew libraries
+---------------------------------------
 
-THESE INSTRUCTIONS ARE APPROXIMATE AND ARE UNTESTED; PLEASE SUBMIT CORRECTIONS!
+1. Install the Xcode command line tools: 'xcode-select --install'.
 
-1. Install XCode (free download from Apple) as in the 'OS X Autotools'
-   instructions.
+2. Install Homebrew (https://brew.sh) and the dependencies:
 
-2. Install required libraries, as in the 'OS X Autotools' instructions.
+     brew install cmake ninja openal-soft sdl2 sdl2_image glew freetype \
+       libsigc++@2 assimp libvorbis
 
-3. Install CMake, from https://cmake.org/download/, or via MacPorts.
+3. Configure the build. Point CMake at openal-soft from Homebrew: Apple's
+   OpenAL.framework lacks the ALC_SOFT extensions Pioneer uses, and Homebrew
+   does not link openal-soft into its prefix.
 
-4. Create a new directory for the build files. Use the CMake GUI to generate
-   an XCode project in the new directory.
+     AL=$(brew --prefix openal-soft)
+     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+       -DOPENAL_INCLUDE_DIR=$AL/include -DOPENAL_LIBRARY=$AL/lib/libopenal.dylib
 
-5. Open the project in XCode and build 'pioneer'.
+4. Run 'ninja -C build' to build, then './build/pioneer' to play.
 
 
 2 pioneer-thirdparty

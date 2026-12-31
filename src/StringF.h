@@ -8,6 +8,7 @@
 #include "core/macros.h"
 
 #include <string>
+#include <type_traits>
 
 //   provides (for integer types, floating point types, const char* and std::string):
 //
@@ -135,6 +136,12 @@ inline std::string to_string(int32_t value, const FormatSpec &fmt) { return to_s
 inline std::string to_string(uint8_t value, const FormatSpec &fmt) { return to_string(uint64_t(value), fmt); }
 inline std::string to_string(uint16_t value, const FormatSpec &fmt) { return to_string(uint64_t(value), fmt); }
 inline std::string to_string(uint32_t value, const FormatSpec &fmt) { return to_string(uint64_t(value), fmt); }
+// On macOS size_t is unsigned long, a separate type from uint64_t (unsigned long long)
+template <typename T, std::enable_if_t<std::is_integral_v<T> && sizeof(T) == 8, int> = 0>
+inline std::string to_string(T value, const FormatSpec &fmt)
+{
+	return to_string(std::conditional_t<std::is_signed_v<T>, int64_t, uint64_t>(value), fmt);
+}
 
 inline std::string to_string(float value, const FormatSpec &fmt) { return to_string(double(value), fmt); }
 

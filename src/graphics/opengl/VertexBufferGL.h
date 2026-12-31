@@ -86,5 +86,8 @@ namespace Graphics {
 
 		GLuint BuildVAOFromDesc(const Graphics::VertexFormatDesc desc);
 
+		// vao must be bound; without GL_ARB_vertex_attrib_binding (macOS) it emulates glBindVertexBuffer
+		void BindVertexBuffer(GLuint vao, GLuint binding, GLuint buffer, GLintptr offset, GLsizei stride);
+
 	} // namespace OGL
 } // namespace Graphics

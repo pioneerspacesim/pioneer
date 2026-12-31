@@ -235,7 +235,8 @@ namespace Graphics {
 			}
 		}
 
-		if (!glewIsSupported("GL_ARB_vertex_attrib_binding")) {
+		// VertexBufferGL.cpp emulates the extension with glVertexAttribDivisor, core since GL 3.3
+		if (!glewIsSupported("GL_ARB_vertex_attrib_binding") && !glewIsSupported("GL_VERSION_3_3")) {
 			Error("OpenGL extension GL_ARB_vertex_attrib_binding not supported.\n"
 				  "Pioneer can not run on your graphics card as it does not support vertex attribute bindings.\n"
 				  "Please check to see if your GPU driver vendor has an updated driver - or that drivers are installed correctly.");
@@ -250,10 +251,8 @@ namespace Graphics {
 			m_useNVDepthRanged = true;
 			glDepthRangedNV(-1, 1);
 		} else {
-			Error(
-				"Pioneer requires the GL_ARB_clip_control or GL_NV_depth_buffer_float OpenGL extensions.\n"
-				"These extensions are not supported by your graphics card or graphics driver version.\n"
-				"Please check to see if your GPU driver vendor has an updated driver - or that drivers are installed correctly.");
+			// macOS: shaders write depth themselves, see RewriteForClipControlEmulation
+			glDepthRange(0.0, 1.0);
 		}
 
 		const char *ver = reinterpret_cast<const char *>(glGetString(GL_VERSION));
