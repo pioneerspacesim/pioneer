@@ -428,7 +428,7 @@ local function getObjectData(obj)
 				{ name = lc.ECCENTRICITY, icon = icons.body_semi_major_axis,
 					value = (parent and not surface) and string.format("%0.2f", body.eccentricity) or nil },
 				{ name = lc.AXIAL_TILT, icon = icons.body_semi_major_axis,
-					value = (not starport) and string.format("%0.2f", body.axialTilt) or nil },
+					value = (not starport) and string.format("%0.2f°", math.rad2deg(body.axialTilt)) or nil },
 				{ name = lc.POPULATION, icon = icons.personal,
 					value = pop > 0 and ui.Format.NumberAbbv(pop) or nil },
 				{ name = luc.TECH_LEVEL, icon = icons.equipment,
