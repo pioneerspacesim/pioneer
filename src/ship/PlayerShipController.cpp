@@ -589,6 +589,9 @@ void PlayerShipController::StaticUpdate(const float timeStep)
 	} else {
 		SetFlightControlState(CONTROL_MANUAL);
 
+		auto gunManager = m_ship->GetComponent<GunManager>();
+		if (gunManager) gunManager->SetAllGroupsFiring(false);
+
 		// TODO: this is a bit monkey-patched, but calling from SetFlightControlState doesn't properly clear the mouse capture state.
 		// Do it here so we properly react to becoming docked while holding the mouse button down
 		if (m_ship->GetFlightState() == Ship::DOCKED && m_mouseActive) {
