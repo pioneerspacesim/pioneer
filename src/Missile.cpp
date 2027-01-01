@@ -284,6 +284,8 @@ void Missile::Explode()
 	for (Body *body : nearby) {
 		if (body->GetType() == ObjectType::PROJECTILE)
 			continue; // early-out over projectiles, we can't actually damage them
+		if (body->GetType() == ObjectType::BEAM)
+			continue; // laser beams are not physical things we can hit
 
 		const double distSqr = (body->GetPosition() - GetPosition()).LengthSqr();
 		if (body->GetFrame() != GetFrame() || body == this || distSqr >= queryRadius * queryRadius)

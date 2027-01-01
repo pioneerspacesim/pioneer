@@ -878,6 +878,7 @@ void PlayerShipController::SelectTarget()
 	for (auto it = bodyDistList.begin(); it != bodyDistList.end(); ++it) {
 
 		if (it->body->GetType() == ObjectType::PROJECTILE) continue;
+		if (it->body->GetType() == ObjectType::BEAM) continue;
 		if ((it->body->GetType() == ObjectType::SHIP || it->body->GetType() == ObjectType::CARGOBODY
 			|| it->body->GetType() == ObjectType::HYPERSPACECLOUD)
 			&& it->dist > ship_detect_dist)

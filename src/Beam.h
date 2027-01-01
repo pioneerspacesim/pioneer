@@ -24,7 +24,7 @@ struct ProjectileData;
 
 class Beam : public Body {
 public:
-	OBJDEF(Beam, Body, PROJECTILE);
+	OBJDEF(Beam, Body, BEAM);
 
 	static void Add(Body *parent, const ProjectileData &prData, const vector3d &pos, const vector3d &baseVel, const vector3d &dir);
 
