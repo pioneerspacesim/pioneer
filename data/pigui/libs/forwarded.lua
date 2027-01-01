@@ -89,6 +89,7 @@ ui.isMouseDoubleClicked = pigui.IsMouseDoubleClicked
 ui.isMouseDown = pigui.IsMouseDown
 ui.getMousePos = pigui.GetMousePos ---@type fun(): Vector2
 ui.getMouseWheel = pigui.GetMouseWheel
+ui.captureMouseFromApp = pigui.CaptureMouseFromApp ---@type fun(capture: boolean)
 ui.shouldDrawUI = pigui.ShouldDrawUI
 ui.getWindowPos = pigui.GetWindowPos ---@type fun(): Vector2
 ui.getWindowSize = pigui.GetWindowSize ---@type fun(): Vector2
