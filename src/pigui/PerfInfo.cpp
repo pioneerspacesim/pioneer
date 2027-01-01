@@ -27,7 +27,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <fstream>
-#include <functional>
 #include <sstream>
 
 #ifdef _WIN32
@@ -264,7 +263,7 @@ void PerfInfo::Draw()
 static const char *s_rendererIcon = u8"\uF082";
 static const char *s_worldIcon = u8"\uF092";
 static const char *s_perfIcon = u8"\uF0F0";
-static const char *s_planetIcon = u8"\uF0A0";
+//static const char *s_planetIcon = u8"\uF0A0";
 
 bool BeginDebugTab(const char *icon, const char *label)
 {
@@ -657,8 +656,8 @@ void PiGui::PerfInfo::DrawTerrainDebug()
 
 	/* clang-format off */
 	if (changed) {
-		debugFlags = (showSort ? Flags::DEBUG_SORTGEOPATCHES : 0)
-			| (showWire ? Flags::DEBUG_WIREFRAME : 0);
+		debugFlags = (showSort ? Flags::DEBUG_SORTGEOPATCHES : Flags::DEBUG_NONE)
+			| (showWire ? Flags::DEBUG_WIREFRAME : Flags::DEBUG_NONE);
 			//| (showFace ? Flags::DEBUG_FACELABELS : 0);
 		GeoSphere::SetDebugFlags(debugFlags);
 		Pi::config->SetInt("SortGeoPatches", showSort ? 1 : 0);

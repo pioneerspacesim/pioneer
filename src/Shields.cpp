@@ -270,7 +270,7 @@ void Shields::Update(const float coolDown, const float shieldStrength)
 
 	// update the shield visibility
 	for (const auto &shield : m_shields) {
-		shield.m_mesh->SetNodeMask(shieldStrength > 0.0f ? SceneGraph::NODE_TRANSPARENT : 0x0);
+		shield.m_mesh->SetNodeMask(shieldStrength > 0.0f ? SceneGraph::NODE_TRANSPARENT : SceneGraph::MASK_NONE);
 	}
 }
 

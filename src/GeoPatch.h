@@ -1,6 +1,8 @@
 // Copyright © 2008-2027 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
+#pragma once
+
 #ifndef _GEOPATCH_H
 #define _GEOPATCH_H
 
@@ -14,7 +16,6 @@
 #include "vector3.h"
 #include "graphics/Frustum.h"
 #include "math/Sphere.h"
-#include <deque>
 #include <memory>
 
 #define DEBUG_PATCHES 0
@@ -121,7 +122,7 @@ private:
 		{}
 		Corners() = delete;
 		const vector3d m_v0, m_v1, m_v2, m_v3;
-	}; 
+	};
 
 	struct PatchVBOData {
 		PatchVBOData() = delete;

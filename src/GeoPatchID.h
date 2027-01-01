@@ -1,6 +1,8 @@
 // Copyright © 2008-2027 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
+#pragma once
+
 #ifndef __GEOPATCHID_H__
 #define __GEOPATCHID_H__
 

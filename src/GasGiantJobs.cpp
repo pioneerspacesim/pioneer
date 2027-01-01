@@ -6,19 +6,16 @@
 #include "GasGiant.h"
 #include "Pi.h"
 #include "RefCounted.h"
-#include "graphics/Frustum.h"
 #include "graphics/Graphics.h"
 #include "graphics/Material.h"
 #include "graphics/Renderer.h"
+#include "graphics/RenderState.h"
 #include "graphics/Texture.h"
 #include "graphics/TextureBuilder.h"
 #include "graphics/Types.h"
 #include "graphics/VertexArray.h"
-#include "perlin.h"
 
-#include <algorithm>
 #include <cstddef>
-#include <deque>
 
 namespace GasGiantJobs {
 	static const vector3d s_patchFaces[NUM_PATCHES][4] = {

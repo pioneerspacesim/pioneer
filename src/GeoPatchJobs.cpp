@@ -5,7 +5,6 @@
 
 #include "GeoSphere.h"
 #include "MathUtil.h"
-#include "perlin.h"
 #include "profiler/Profiler.h"
 
 inline void setColour(Color3ub &r, const vector3d &v)

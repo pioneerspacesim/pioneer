@@ -1666,7 +1666,7 @@ void Ship::Render(Graphics::Renderer *renderer, const Camera *camera, const vect
 	vector3d vel = GetVelocity();
 	if (m_reentryGlowModel && (m_flightState == FLYING) && (vel.LengthSqr() > 1.0)) {
 		const float glow = CalcReentryGlowIntensity();
-		const Uint32 glowMask = (glow > 0.02f) ? SceneGraph::NODE_TRANSPARENT : 0u;
+		const Uint32 glowMask = (glow > 0.02f) ? SceneGraph::NODE_TRANSPARENT : SceneGraph::MASK_NONE;
 		for (SceneGraph::StaticGeometry *geom : m_reentryGlowGeoms)
 			geom->SetNodeMask(glowMask);
 		if (glow > 0.02f) {

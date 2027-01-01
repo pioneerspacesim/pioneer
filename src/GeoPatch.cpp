@@ -16,13 +16,9 @@
 #include "graphics/Renderer.h"
 #include "graphics/Types.h"
 #include "graphics/VertexBuffer.h"
-#include "perlin.h"
 #include "profiler/Profiler.h"
-#include "vcacheopt/vcacheopt.h"
 
 #include <algorithm>
-#include <deque>
-#include <sstream>
 
 #define DEBUG_CENTROIDS 0
 

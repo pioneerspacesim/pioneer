@@ -32,6 +32,7 @@ namespace SceneGraph {
 	//Node traversal mask - for other
 	//purposes, use NodeFlags
 	enum NodeMask {
+		MASK_NONE = 0x0,
 		NODE_SOLID = 0x1,
 		NODE_TRANSPARENT = 0x2,
 		MASK_IGNORE = 0x4

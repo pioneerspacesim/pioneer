@@ -592,7 +592,7 @@ static int l_player_set_follow_mode(lua_State *l)
  */
 static int l_player_get_max_follow_distance(lua_State *l)
 {
-	Player *player = LuaObject<Player>::CheckFromLua(1);
+	[[maybe_unused]]Player *player = LuaObject<Player>::CheckFromLua(1);
 	auto mode_name = LuaPull<const char *>(l, 2);
 	int value = EnumStrings::GetValue("FollowMode", mode_name);
 	if (value == -1)

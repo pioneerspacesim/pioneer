@@ -414,8 +414,6 @@ void GunManager::StaticUpdate(float deltaTime)
 
 		GroupState &gs = m_groups[gun.group];
 
-		bool isBeam = gun.data.projectile.beam || gun.data.projectileType == PROJECTILE_BEAM;
-
 		// Compute weapon lead direction
 		if (gs.target) {
 			const matrix3x3d &orient = m_parent->GetOrient();
@@ -443,7 +441,7 @@ void GunManager::StaticUpdate(float deltaTime)
 
 		// determine if something prevents this gun from firing
 		// Temperature, gimbal checks, etc.
-		bool canFire = gun.temperature < gun.data.overheatThreshold && (gs.fireWithoutTargeting || gs.target && gun.withinGimbalLimit);
+		bool canFire = gun.temperature < gun.data.overheatThreshold && (gs.fireWithoutTargeting || (gs.target && gun.withinGimbalLimit));
 
 		if (gs.firing && canFire && currentTime >= gun.nextFireTime) {
 

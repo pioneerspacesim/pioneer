@@ -1,6 +1,8 @@
 // Copyright © 2008-2027 Pioneer Developers. See AUTHORS.txt for details
 // Licensed under the terms of the GPL v3. See licenses/GPL-3.txt
 
+#pragma once
+
 #ifndef _GASGIANT_H
 #define _GASGIANT_H
 
@@ -8,8 +10,6 @@
 #include "GasGiantJobs.h"
 #include "JobQueue.h"
 #include "vector3.h"
-
-#include <deque>
 
 namespace Graphics {
 	class Renderer;
