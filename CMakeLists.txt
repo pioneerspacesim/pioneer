@@ -71,8 +71,12 @@ if (USE_AVX2)
 	endif()
 endif(USE_AVX2)
 
-# Default to enabling PIONEER_TARGET_RASPBERRY_PI if we're compiling on ARM64
-option(PIONEER_TARGET_RASPBERRY_PI "Compile for Raspberry Pi specifically (degrades to OpenGL 3.1)" ${PIONEER_TARGET_ARM64})
+# Default to enabling PIONEER_TARGET_RASPBERRY_PI if we're compiling on ARM64.
+# Apple Silicon is excluded: macOS offers OpenGL 2.1 or 3.2+, never 3.1.
+if (PIONEER_TARGET_ARM64 AND NOT APPLE)
+	set(RASPBERRY_PI_DEFAULT ON)
+endif()
+option(PIONEER_TARGET_RASPBERRY_PI "Compile for Raspberry Pi specifically (degrades to OpenGL 3.1)" ${RASPBERRY_PI_DEFAULT})
 
 if (PIONEER_TARGET_RASPBERRY_PI)
 	add_definitions(-DPIONEER_TARGET_RASPBERRY_PI)
