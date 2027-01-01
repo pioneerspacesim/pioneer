@@ -292,7 +292,7 @@ void WorldView::UpdateProjectedObjects()
 		UpdateIndicator(m_combatTargetIndicator, targScreenPos);
 
 		// calculate firing solution and relative velocity along our z axis
-		size_t laser = 0xFFFFFFFFFFFFFFFF;
+		size_t laser = UINT64_MAX;
 		if (shipView->GetCamType() == ShipViewController::CAM_INTERNAL) {
 			switch (shipView->m_internalCameraController->GetMode()) {
 			case InternalCameraController::MODE_FRONT: laser = 0; break;
@@ -302,7 +302,7 @@ void WorldView::UpdateProjectedObjects()
 		}
 
 		GunManager *gunManager = Pi::player->GetComponent<GunManager>();
-		if (laser != 0xFFFFFFFFFFFFFFFF && laser < gunManager->GetWeaponGroups().size()) {
+		if (laser != UINT64_MAX && laser < gunManager->GetWeaponGroups().size()) {
 			if (gunManager->GetGroupTarget(laser)) {
 				UpdateIndicator(m_targetLeadIndicator, cam_rot * gunManager->GetGroupLeadPos(laser));
 				if ((m_targetLeadIndicator.side != INDICATOR_ONSCREEN) || (m_combatTargetIndicator.side != INDICATOR_ONSCREEN))
