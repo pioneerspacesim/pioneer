@@ -325,10 +325,8 @@ void Camera::Draw(const Body *excludeBody)
 
 	// Save lights for later restoring
 	oldLightIntensities.clear();
-	std::vector<float> lightIntensities;
 	for (size_t i = 0; i < m_lightSources.size(); i++) {
 		oldLightIntensities.push_back(m_renderer->GetLight(i).GetIntensity());
-		lightIntensities.push_back(1.0f);
 	}
 
 	Graphics::VertexArray billboards(Graphics::ATTRIB_POSITION | Graphics::ATTRIB_NORMAL);

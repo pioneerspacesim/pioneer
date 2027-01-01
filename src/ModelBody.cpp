@@ -21,6 +21,8 @@
 #include "scenegraph/NodeVisitor.h"
 #include "scenegraph/SceneGraph.h"
 
+#include "profiler/Profiler.h"
+
 class Space;
 
 class DynGeomFinder : public SceneGraph::NodeVisitor {
@@ -305,6 +307,7 @@ void ModelBody::MoveGeoms(const matrix4x4d &m, const vector3d &p)
 
 void ModelBody::RenderModel(Graphics::Renderer *r, const Camera *camera, const vector3d &viewCoords, const matrix4x4d &viewTransform)
 {
+	PROFILE_SCOPED()
 	// HACK: this uses the global application time as a "render clock". This should be accessible through the Camera instead.
 	double renderTime = Pi::GetApp()->GetTime();
 	if (Pi::game)

@@ -70,6 +70,7 @@ TerrainBody::TerrainBody(const Json &jsonObj, Space *space) :
 
 void TerrainBody::Render(Graphics::Renderer *renderer, const Camera *camera, const vector3d &viewCoords, const matrix4x4d &viewTransform)
 {
+	PROFILE_SCOPED()
 	matrix4x4d ftran = viewTransform;
 	vector3d fpos = viewCoords;
 	double rad = m_sbody->GetRadius();

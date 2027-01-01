@@ -1637,6 +1637,7 @@ bool Ship::SetWheelState(bool down)
 
 void Ship::Render(Graphics::Renderer *renderer, const Camera *camera, const vector3d &viewCoords, const matrix4x4d &viewTransform)
 {
+	PROFILE_SCOPED()
 	if (IsDead()) return;
 
 	m_propulsion->Render(renderer, camera, viewCoords, viewTransform);
