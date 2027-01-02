@@ -527,7 +527,7 @@ local onEnterSystem = function (player)
 
 			if pirate then
 				local pirate_greeting = string.interp(l["PIRATE_TAUNTS_" .. Engine.rand:Integer(1, MissionUtils.getNumberOfFlavours(l, "PIRATE_TAUNTS"))], {
-					client = mission.client.name, location = mission.location:GetSystemBody().name,})
+					client = mission.client.name, location = mission.destination:GetSystemBody().name,})
 				Comms.ImportantMessage(pirate_greeting, pirate.label)
 				pirate_gripes_time = Game.time
 
