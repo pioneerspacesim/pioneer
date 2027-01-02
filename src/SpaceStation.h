@@ -67,11 +67,19 @@ public:
 	void SetDocked(Ship *ship, const int port);
 	void SwapDockedShipsPort(const int oldPort, const int newPort);
 
+	// True if dockedShip's current bay, or another free bay, can hold typeId's AABB.
+	bool CanAccommodateShipType(const Ship *dockedShip, const std::string &typeId) const;
+	// After a docked ship changes type: revalidate bay size, relocate if needed,
+	// and apply the new hull's landing offset immediately. Returns false if no bay fits
+	// (Still repositions on the current bay so landing height stays correct).
+	bool UpdateDockedShip(Ship *ship);
+
 	int GetNearbyTraffic(double radius);
 
 	bool GetDockingClearance(Ship *s);
 	int GetDockingPortCount() const { return m_type->NumDockingPorts(); }
 	int GetFreeDockingPort(const Ship *s) const; // returns -1 if none free
+	int GetFreeDockingPort(double bboxRad, int treatBayAsFree = -1) const;
 	int GetMyDockingPort(const Ship *s) const;
 	int NumShipsDocked() const;
 

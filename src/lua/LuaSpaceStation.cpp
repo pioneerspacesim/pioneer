@@ -6,6 +6,7 @@
 #include "LuaUtils.h"
 #include "LuaVector.h"
 #include "Ship.h"
+#include "ShipType.h"
 #include "SpaceStation.h"
 #include "SpaceStationType.h"
 
@@ -140,6 +141,36 @@ static int l_spacestation_get_assigned_bay_nav_error(lua_State *l)
 }
 
 /*
+ * Method: CanAccommodateShipType
+ *
+ * Check whether a docked ship can be replaced with another ship type using
+ * this station's current bay or another free bay of sufficient size.
+ *
+ * > ok = station:CanAccommodateShipType(ship, type)
+ *
+ * Parameters:
+ *
+ *   ship - the docked <Ship> being replaced
+ *   type - the ship type id string (e.g. 'xylophis')
+ *
+ * Returns:
+ *
+ *   ok - true if a suitable bay exists
+ */
+static int l_spacestation_can_accommodate_ship_type(lua_State *l)
+{
+	SpaceStation *station = LuaObject<SpaceStation>::CheckFromLua(1);
+	Ship *ship = LuaObject<Ship>::CheckFromLua(2);
+	const char *type = luaL_checkstring(l, 3);
+
+	if (!ShipType::Get(type))
+		luaL_error(l, "Unknown ship type '%s'", type);
+
+	lua_pushboolean(l, station->CanAccommodateShipType(ship, type));
+	return 1;
+}
+
+/*
  * Method: GetNearbyTraffic
  *
  * Gets the number of ships within a specified radius in meters of this station.
@@ -207,6 +238,7 @@ void LuaObject<SpaceStation>::RegisterClass()
 		{ "RequestDockingClearance", l_spacestation_request_docking_clearance },
 		{ "GetAssignedBayNumber", l_spacestation_get_assigned_bay_number },
 		{ "GetAssignedBayNavError", l_spacestation_get_assigned_bay_nav_error },
+		{ "CanAccommodateShipType", l_spacestation_can_accommodate_ship_type },
 		{ "GetNearbyTraffic", l_spacestation_get_nearby_traffic },
 
 		{ 0, 0 }
